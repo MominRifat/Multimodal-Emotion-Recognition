@@ -10,6 +10,20 @@ Model train/models/
 # Cached frozen features, >100 MB (recreated automatically by train.py)
 Model train/data/multimodal_features_cache.npz
 
+# Raw audio recordings (shared separately as a zip)
+/Abdullah All Rafi/
+/Abidur Rahman Shaan/
+/Famin Khan/
+/Jannatul Tajremin/
+/Mahathir Rahman Siyam/
+/Montasim Kabir Mahin/
+/Rafiqul Islam Rafi/
+/Raisha Afrose/
+/Sabekun Nahar Shefa/
+/Samiur Rahman Maiyan/
+/Sanjeda Rahman Mymuna/
+/Shahzadi Farah/
+
 # Editor / OS files
 .idea/
 .vscode/
