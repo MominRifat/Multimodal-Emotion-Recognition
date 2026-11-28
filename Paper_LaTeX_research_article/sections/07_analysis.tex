@@ -1,0 +1,78 @@
+% ============================== 7. Analysis and discussion ==============================
+\section{Analysis and discussion}
+\label{sec:analysis}
+
+\subsection{Why simple concatenation wins}
+\label{sec:why}
+Proposition~\ref{prop:collapse} predicts that the cross-attention block of our fifth model cannot weight its inputs selectively. We verified this on the trained model. For 512 test utterances, every attention weight of the text-to-audio stream equals exactly $1.0$. The block output matches the closed form of \cref{eq:collapse} up to $1.2\times10^{-7}$ (float32 precision). Randomly permuting the queries across the batch changes the output by exactly $0$. The attention scores therefore play no role, and the block acts as the affine cross-modal injection of \cref{cor:affine}.
+
+What remains is a model with 9.45\,M additional parameters but no additional modelling capability of the attention type. The training curves are consistent with this view (\cref{app:curves}). Cross-attention fusion fits the training data faster, peaks on validation after 4--14 epochs and then declines, whereas concatenation keeps improving for 8--23 epochs. In the same fold, training accuracy reaches 89.2\% by epoch 11 for cross-attention compared with 82.5\% for concatenation. With about 15k training utterances and fixed input features, the larger model over-fits more easily, and the simpler operator generalises better. This finding does not argue against cross-modal attention in general. It shows that attention must operate on token- and frame-level sequences to be useful, and that pooled-vector cross-attention should not be presented as a fusion mechanism without such a control.
+
+\subsection{Complementarity of text and speech}
+\Cref{fig:complementarity} partitions the test set by the correctness of the two unimodal models. Both are correct on 54.8\% of the utterances and both are wrong on only 7.5\%. On the remaining 37.7\% exactly one modality is right: text alone in 16.8\% of cases and speech alone in 20.9\%. An oracle that always picked the correct modality would reach 92.5\%, far above any single model, which leaves substantial room for better fusion. Concatenation fusion recovers 90.6\% of the utterances that only the text model gets right but only 42.7\% of those that only the speech model gets right. When the modalities disagree, the fused model therefore leans towards the text, which suggests that a confidence-aware or disagreement-aware fusion could exploit the acoustic channel better.
+
+\begin{figure}[t]
+    \centering
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig_complementarity.pdf}
+        \caption{Test utterances grouped by the correctness of the text-only and audio-only models (grey: share of the test set) and the accuracy of concatenation fusion within each group.}
+        \label{fig:complementarity}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig_error_bins.pdf}
+        \caption{Test accuracy by clip-duration quartile (a) and sentence length (b).}
+        \label{fig:errorbins}
+    \end{minipage}
+\end{figure}
+
+\subsection{Robustness across speakers and gender}
+Because the protocol is sentence-disjoint, every test sentence is spoken by all eleven speakers, which allows a direct per-speaker comparison (\cref{fig:speakers}). The text-only model produces the same prediction for a sentence whatever the speaker, so its accuracy is identical for all speakers (71.7\%). The speech-only model varies widely, from 55.7\% for speaker S01 to 96.7\% for S10, which indicates large differences in how expressively the speakers voiced the intended sentiment. Fusion reduces this spread: concatenation lifts the weakest speaker from 55.7\% to 70.5\% and stays within 70.5--90.7\% for all speakers. The multimodal model is thus more robust than the speech model for less expressive speakers, while it still benefits from expressive ones.
+
+\Cref{tab:gender} reports results by speaker gender. Concatenation fusion reaches 77.21\% on male and 78.75\% on female speakers, a gap of 1.54 points, compared with 2.90 points for the speech-only model. With seven male and four female speakers, these figures describe this corpus and should not be read as a general fairness guarantee.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_speakers.pdf}
+    \caption{Held-out test accuracy per speaker (M: male, F: female), sorted by the accuracy of concatenation fusion; the dashed line marks its overall accuracy. The text-only model is speaker-independent by construction.}
+    \label{fig:speakers}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \caption{Held-out test results by speaker gender (\%).}
+    \label{tab:gender}
+    \small
+    \input{tables/tab_gender}
+\end{table}
+
+\subsection{Effect of clip duration and sentence length}
+\Cref{fig:errorbins} relates accuracy to the length of the input. The speech-only model is weakest on the shortest quartile of clips (71.1\% for clips below 3.52\,s, compared with 76.5--78.0\% for the other quartiles), as short clips provide fewer prosodic cues. The text-only model is insensitive to clip duration (70.7--72.5\%) but varies with sentence length. Concatenation fusion is the best of the three models in six of the eight bins. Its largest margin over speech is on the shortest clips (+5.1 points), where text compensates for the scarce acoustic evidence; on the longest clips and on sentences of 9--10 words, the speech-only model is marginally ahead (by 0.4 and 1.7 points).
+
+\subsection{Representation geometry}
+\Cref{fig:tsne} projects 1,500 test utterances with t-SNE~\cite{vandermaaten2008tsne} and reports cosine silhouette scores~\cite{rousseeuw1987silhouette} with respect to the sentiment classes. The raw encoder outputs show no sentiment structure (silhouette $-0.010$ for text and $-0.035$ for speech). The speech embeddings instead form about eleven tight islands, one per speaker, so speaker identity dominates the pre-trained acoustic space and the sentiment information has to be extracted by the trained layers. After training, both fused representations separate the classes visibly. The cross-attention representation is more compact (silhouette 0.209 vs.\ 0.023 for the projected concatenated vector), although its classifier generalises worse; compact training-time clusters thus do not by themselves imply better held-out accuracy. Since t-SNE distorts global distances, we use these plots only for qualitative interpretation.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_tsne.pdf}
+    \caption{t-SNE projections of 1,500 held-out utterances coloured by sentiment, with cosine silhouette scores. From left to right: frozen text embedding, frozen speech embedding (note the speaker islands), fused representation of the cross-attention model, and projected concatenated representation of the concatenation model.}
+    \label{fig:tsne}
+\end{figure}
+
+\subsection{Computational cost}
+\Cref{tab:complexity} compares the trainable fusion networks. Concatenation fusion has 2.04\,M parameters (7.8\,MB) and classifies a cached utterance in 0.67\,ms at batch size 1, 6.6 times faster than cross-attention fusion (4.43\,ms) while being more accurate. In a deployed system the frozen encoders dominate the cost, and they are shared by all models; the choice of fusion operator therefore matters mainly for training cost and model size.
+
+\begin{table}[t]
+    \centering
+    \caption{Size and CPU inference cost of the fusion networks (Intel Core i5-1135G7; latency at batch size 1, throughput at batch size 256, cached features).}
+    \label{tab:complexity}
+    \resizebox{\textwidth}{!}{\input{tables/tab_complexity}}
+\end{table}
+
+\subsection{Practical implications}
+The results translate into concrete guidance for building Bangla spoken-sentiment systems. First, the acoustic channel should not be treated as an optional add-on: on read speech it is the stronger single modality and it makes the system less dependent on transcript quality. Second, a light concatenation network on frozen encoders is a strong default. It trains in minutes on a laptop CPU, adds 0.67\,ms per utterance and outperforms the more complex alternatives we tested, which matters for institutions without GPU resources. Third, any corpus in which several speakers read the same script must be split by sentence; otherwise the reported accuracy of text-based components reflects memorisation. Fourth, performance varies strongly across speakers for the acoustic model, so deployments should be validated on the voices they will serve, and fusion with text is an effective way to protect less expressive speakers.
+
+\subsection{Limitations and future work}
+\label{sec:limitations}
+The corpus contains read speech by eleven benchmark speakers, and each label reflects the intended polarity of the scripted sentence. Extending the corpus to spontaneous and dialectal speech, and complementing the script labels with listener judgements, will broaden the conclusions. Our protocol measures generalisation to unseen sentences; evaluation on unseen speakers is a natural next step. All models were trained under the same fixed budget of at most 35 epochs, which keeps the comparison fair but may not be optimal for every model; the speech-only model, for instance, was still improving slowly at the end of this budget. Both encoders were kept frozen and pooled, by design, to isolate the effect of the fusion operator; fine-tuning, multilingual speech encoders and token- and frame-level fusion are promising extensions. Finally, 39 sentences appear twice under different identifiers, which affects at most 1.9\% of the sentence groups used for splitting.

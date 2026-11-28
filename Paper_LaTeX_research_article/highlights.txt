@@ -1,0 +1,7 @@
+Highlights (Elsevier: 3-5 bullets, max 85 characters each, submitted as a separate file)
+
+- A Bangla speech-text sentiment corpus of 25,199 utterances from 12 speakers
+- A sentence-disjoint protocol prevents transcript leakage across speakers
+- Concatenation fusion reaches 77.8% accuracy, 6.1 points above text alone
+- Pooled cross-attention provably collapses to a query-independent affine map
+- Speech outperforms text, and the two modalities are strongly complementary

@@ -1,0 +1,25 @@
+%% ===================== 2. Background =====================
+\section{Background}
+Sentiment analysis identifies whether an utterance expresses a negative, neutral or positive attitude, and supports applications such as customer-feedback analysis, call-centre monitoring and human--computer interaction. In spoken communication, sentiment is conveyed not only by the words but also by prosodic cues such as pitch, energy and speaking rate, which motivates multimodal methods that analyse speech together with its transcript~\cite{poria2017review,baltrusaitis2019survey}. Several public corpora have advanced this field, including CMU-MOSI~\cite{zadeh2016mosi}, CMU-MOSEI~\cite{zadeh2018mosei} and IEMOCAP~\cite{busso2008iemocap}. As summarised in Table~\ref{tab:compare}, these resources are in English and differ in size, number of speakers and labelling scheme.
+
+For Bangla, sentiment research has focused mainly on written text, supported by pre-trained language models such as Bangla-BERT~\cite{sarker2020banglabert} and BanglaBERT~\cite{bhattacharjee2022banglabert} and by large text corpora such as SentiGOLD~\cite{islam2023sentigold}. Speech resources for affect recognition remain limited. SUBESCO~\cite{sultana2021subesco} is an audio-only emotional speech corpus in which 20 actors produce 10 sentences in seven emotions, and BanglaMUSE~\cite{nayeem2025banglamuse} pairs sentiment-labelled Bangla text with 4,000 recordings from four speakers. Both resources are valuable, but their numbers of sentences or speakers restrict analyses of speaker variability and of generalisation to unseen sentences. Advances in self-supervised speech representations, such as wav2vec~2.0~\cite{baevski2020wav2vec}, have made it possible to extract informative acoustic features without large labelled corpora, which increases the need for well-structured evaluation data in low-resource languages.
+
+To address this gap, we introduce \datasetname{}, a multi-speaker Bangla speech and transcript dataset for three-class sentiment analysis. All twelve speakers read the same balanced script, so every sentence is available as text and as speech from several voices. This design enables controlled comparisons of text, speech and multimodal methods, sentence- and speaker-disjoint evaluations, and analyses of how sentiment expression varies across speakers.
+
+\begin{table}[t]
+    \caption{Comparison of \datasetname{} with existing speech datasets for sentiment and emotion recognition. ``--'': not stated in the published description.}
+    \label{tab:compare}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{@{}l l l X r r r@{}}
+        \toprule
+        Dataset & Language & Modalities & Labels & Speakers & Utterances & Hours \\
+        \midrule
+        CMU-MOSI~\cite{zadeh2016mosi} & English & text, audio, video & sentiment intensity ($-3$ to $+3$) & 89 & 2,199 & -- \\
+        CMU-MOSEI~\cite{zadeh2018mosei} & English & text, audio, video & sentiment and six emotions & 1,000 & 23,453 & 65 \\
+        IEMOCAP~\cite{busso2008iemocap} & English & text, audio, video & categorical emotions & 10 & -- & 12 \\
+        SUBESCO~\cite{sultana2021subesco} & Bangla & audio & seven emotions & 20 & 7,000 & 7.7 \\
+        BanglaMUSE~\cite{nayeem2025banglamuse} & Bangla & text, audio & sentiment & 4 & 4,000 & -- \\
+        \textbf{\datasetname{} (this work)} & \textbf{Bangla} & \textbf{text, audio} & \textbf{3 sentiment classes} & \textbf{12} & \textbf{25,199} & \textbf{32.4} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

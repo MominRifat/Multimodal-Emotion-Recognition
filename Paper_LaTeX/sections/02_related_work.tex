@@ -1,0 +1,24 @@
+%% ============================== 2. Related work ==============================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Bangla Sentiment Analysis and Speech Resources}
+Monolingual encoders such as Bangla-BERT~\cite{sarker2020banglabert} and BanglaBERT~\cite{bhattacharjee2022banglabert} have substantially improved Bangla text classification, and large curated corpora such as SentiGOLD~\cite{islam2023sentigold} support multi-domain evaluation. These resources are purely textual. On the speech side, SUBESCO~\cite{sultana2021subesco} contains 7,000 utterances in which 20 actors produce 10 sentences in seven emotions, and BanglaMUSE~\cite{nayeem2025banglamuse} pairs sentiment-labelled text with 4,000 recordings from four speakers. Table~\ref{tab:resources} places \datasetname{} among these resources: it offers three times as many speakers as BanglaMUSE and far more distinct sentences than SUBESCO, which makes speaker variability measurable and supports grouped evaluation at scale.
+
+\begin{table}[t]
+    \caption{Bangla speech resources for affect recognition. ``--'': not stated in the published description.}
+    \label{tab:resources}
+    \small
+    \begin{tabularx}{\textwidth}{@{}X l l c c c c c@{}}
+        \toprule
+        Resource & Modalities & Task & Classes & Speakers & Sentences & Utterances & Hours \\
+        \midrule
+        SUBESCO~\cite{sultana2021subesco} & audio & emotion & 7 & 20 & 10 & 7,000 & 7.7 \\
+        BanglaMUSE~\cite{nayeem2025banglamuse} & text, audio & sentiment & -- & 4 & -- & 4,000 & -- \\
+        \textbf{\datasetname{} (ours)} & \textbf{text, audio} & \textbf{sentiment} & \textbf{3} & \textbf{12} & \textbf{2,100} & \textbf{25,199} & \textbf{32.4} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Multimodal Fusion for Sentiment Analysis}
+Fusion strategies are commonly divided into early (feature-level), late (decision-level) and model-level fusion~\cite{baltrusaitis2019survey}. Tensor Fusion Networks~\cite{zadeh2017tfn} model uni-, bi- and trimodal interactions through an outer product. The Multimodal Transformer (MulT)~\cite{tsai2019mult} introduced directional cross-modal attention between unaligned sequences, an idea that underlies many later designs. MISA~\cite{hazarika2020misa} separates modality-invariant and modality-specific subspaces, Self-MM~\cite{yu2021selfmm} adds self-supervised unimodal labels, and MMIM~\cite{han2021mmim} maximises mutual information across modality pairs. For text and audio, CM-BERT~\cite{yang2020cmbert} injects acoustic information into BERT through masked multimodal attention, UniMSE~\cite{hu2022unimse} unifies sentiment and emotion recognition, and MMML~\cite{wu2024mmml} fine-tunes strong pre-trained encoders with multiple losses. Wav2vec~2.0 embeddings transfer well to speech emotion recognition~\cite{pepino2021wav2vec}, and joint fine-tuning of BERT-like speech and text models improves multimodal emotion recognition~\cite{siriwardhana2020jointly}. Most of these systems apply cross-modal attention to \emph{sequences} of token and frame features. When utterance-level vectors are fused instead, as is common under limited computational resources, the behaviour of attention changes fundamentally; Section~\ref{sec:theory} makes this precise.

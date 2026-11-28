@@ -1,0 +1,155 @@
+%% =====================================================================
+%%  Data in Brief -- Data Article
+%%  Compile on Overleaf: pdfLaTeX (BibTeX runs automatically).
+%%  Page geometry, font sizes and spacing were measured from a Data in
+%%  Brief submission PDF (A4, Charter 10/12 pt, 2.1 cm side margins).
+%% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{XCharter}                  % Charter body text (math stays Computer Modern, as in the journal)
+\usepackage[a4paper,left=2.1cm,right=2.1cm,top=2.5cm,bottom=2.4cm,
+            headheight=12pt,headsep=0.75cm,footskip=1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=dibteal]{hyperref}
+\usepackage{microtype}
+
+%% ---------- journal colours ----------
+\definecolor{elsorange}{HTML}{EB6E1F}
+\definecolor{dibgrey}{HTML}{EBEBEB}
+\definecolor{dibred}{HTML}{E8414B}
+\definecolor{dibteal}{HTML}{1F8BBF}
+
+%% ---------- body text: 10 pt on 12 pt, no indent, small paragraph gap ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\renewcommand{\arraystretch}{1.12}
+\graphicspath{{figures/}}
+\setlist[itemize]{leftmargin=15.5pt,labelsep=5pt,itemsep=1pt,topsep=2pt,parsep=0pt,label=\textbullet}
+
+%% ---------- headings: 12 pt bold sections, 10 pt bold subsections ----------
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.65em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.65em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt}
+
+%% ---------- captions: 9 pt; "Fig. 1." and "Table 1" on its own line ----------
+\captionsetup[figure]{name=Fig.,labelsep=period,justification=justified,singlelinecheck=true,skip=5pt}
+\captionsetup[table]{labelsep=newline,justification=raggedright,singlelinecheck=false,skip=3pt}
+
+%% ---------- page number top right, none on the first page ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+
+%% ---------- references: 8 pt, compact ----------
+\setlength{\bibsep}{1pt}
+
+%% ---------- edit once, used everywhere ----------
+\newcommand{\datasetname}{BanglaVoiceSent}
+\newcommand{\datasettitle}{[DATASET TITLE ON MENDELEY] (Original data)}
+\newcommand{\dataseturl}{[https://data.mendeley.com/datasets/xxxxxxxxxx/1]}
+\newcommand{\datasetdoi}{[10.17632/xxxxxxxxxx.1]}
+
+%% ---------- journal header block (Data in Brief submission style) ----------
+\newcommand{\dibheader}{%
+  \noindent\rule{0.88\textwidth}{0.4pt}\par\vspace{4pt}%
+  \noindent
+  \begin{minipage}[c][60pt][c]{80pt}
+    {\Large\bfseries\color{elsorange}ELSEVIER}
+  \end{minipage}%
+  \hspace{2pt}%
+  \colorbox{dibgrey}{%
+    \begin{minipage}[c][54pt][c]{278pt}
+      \centering
+      {\small Contents lists available at {\color{dibteal}ScienceDirect}}\\[3pt]
+      {\Large Data in Brief}\\[4pt]
+      {\small journal homepage: {\color{dibteal}www.elsevier.com/locate/dib}}
+    \end{minipage}}%
+  \hfill
+  \colorbox{dibred}{%
+    \begin{minipage}[c][54pt][c]{58pt}
+      \centering\color{white}\small\bfseries Data\\in Brief
+    \end{minipage}}%
+  \par\vspace{3pt}%
+  \noindent\rule{\textwidth}{2.2pt}\par}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+\dibheader
+
+\vspace{12pt}
+\noindent{\large Data Article}
+
+\vspace{16pt}
+%% ---------- title: 17 pt, regular weight ----------
+\noindent{\LARGE \datasetname: A Multi-Speaker Bangla Speech and Transcript Dataset for Three-Class Sentiment Analysis\par}
+
+\vspace{12pt}
+%% ---------- authors: 12 pt ----------
+\noindent{\large [Author Name 1]\textsuperscript{a}, [Author Name 2]\textsuperscript{a}, [Author Name 3]\textsuperscript{a}, [Author Name 4]\textsuperscript{a}, [Author Name 5]\textsuperscript{b}, [Corresponding Author Name]\textsuperscript{a,$\ast$}\par}
+
+\vspace{9pt}
+%% ---------- affiliations: 8 pt italic ----------
+{\footnotesize\itshape
+\noindent\textsuperscript{\upshape a}\,[Department of Computer Science and Engineering], [University], [City], [Country]\par
+\vspace{2pt}
+\noindent\textsuperscript{\upshape b}\,[Department], [University], [City], [Country]\par}
+
+\vspace{16pt}
+\noindent\rule{\textwidth}{0.4pt}
+
+\vspace{22pt}
+%% ---------- ARTICLE INFO (left, 35%) / ABSTRACT (right) ----------
+\noindent
+\begin{minipage}[t]{0.345\textwidth}
+  {\footnotesize\bfseries A\,R\,T\,I\,C\,L\,E\quad I\,N\,F\,O}\par\vspace{-2pt}
+  \rule{\linewidth}{0.4pt}\par\vspace{5pt}
+  {\small Dataset link: {\color{dibteal}\datasettitle}\par}
+  \vspace{4pt}\rule{\linewidth}{0.4pt}\par\vspace{5pt}
+  {\small\itshape Keywords:\par}
+  {\small Bangla speech\\
+  Sentiment analysis\\
+  Multimodal learning\\
+  Speech emotion\\
+  Low-resource language\\
+  Wav2Vec2\\
+  Bangla-BERT\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.617\textwidth}
+  {\footnotesize\bfseries A\,B\,S\,T\,R\,A\,C\,T}\par\vspace{-2pt}
+  \rule{\linewidth}{0.4pt}\par\vspace{5pt}
+  {\small\input{sections/00_abstract}\par}
+\end{minipage}
+
+{\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
+\footnotetext[1]{Corresponding author.\\E-mail address: [email address] ([Corresponding Author Name]).}}
+
+\vspace{10pt}
+
+%% ===================== Body =====================
+\input{sections/01_specifications}
+\input{sections/02_value}
+\input{sections/03_background}
+\input{sections/04_data_description}
+\input{sections/05_methods}
+\input{sections/06_endmatter}
+
+\footnotesize
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

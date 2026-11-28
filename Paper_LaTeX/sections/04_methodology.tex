@@ -1,0 +1,103 @@
+%% ============================== 4. Methodology ==============================
+\section{Methodology}
+\label{sec:method}
+Fig.~\ref{fig:arch} gives an overview of the framework. Frozen pre-trained encoders map each transcript and recording to utterance-level vectors, which are computed once and cached. A light trainable network projects both vectors, combines them with a fusion operator $\Phi$ and predicts one of three sentiment classes.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_architecture.pdf}
+    \caption{Overview of the framework. Stage 1 (left) extracts frozen Bangla-BERT and Wav2Vec2 embeddings once; stage 2 (right) trains modality projections, a fusion operator $\Phi$ and an MLP classifier. Noise and modality dropout are applied only during training.}
+    \label{fig:arch}
+\end{figure}
+
+\subsection{Problem Formulation}
+Let $\mathcal{D}=\{(x_i^{T},x_i^{A},y_i,g_i)\}_{i=1}^{N}$ be the benchmark set, where $x_i^{T}$ is a Bangla sentence, $x_i^{A}$ the waveform of its recording, $y_i\in\{\text{negative},\text{neutral},\text{positive}\}$ the label and $g_i$ the sentence identifier. Because every speaker reads every sentence, the $N=23{,}099$ utterances form 2,100 groups of recordings that share a transcript. We seek a classifier $f(x^{T},x^{A})$ that generalises to unseen sentences, and therefore require every training set $\mathcal{D}_{\text{tr}}$ and test set $\mathcal{D}_{\text{te}}$ to satisfy
+\begin{equation}
+    \{g_i: i\in\mathcal{D}_{\text{tr}}\}\cap\{g_j: j\in\mathcal{D}_{\text{te}}\}=\varnothing .
+    \label{eq:disjoint}
+\end{equation}
+
+\subsection{Unimodal Encoders}
+\paragraph{Text encoder} Each sentence is tokenised with the WordPiece tokenizer of Bangla-BERT~\cite{sarker2020banglabert} (\texttt{sagorsarker/bangla-bert-base}) and padded or truncated to $L=128$ tokens. The 12-layer encoder~\cite{devlin2019bert} produces hidden states $\mathbf{H}\in\R^{L\times768}$, and we use the pooled representation $\mathbf{t}=\tanh(\mathbf{W}_p\mathbf{h}_{[\mathrm{CLS}]}+\mathbf{b}_p)\in\R^{768}$, where $\mathbf{h}_{[\mathrm{CLS}]}$ is the final state of the classification token.
+
+\paragraph{Acoustic encoder} Each recording is decoded with PyAV, down-mixed to mono, resampled to 16\,kHz and truncated to 15\,s (six utterances, 0.03\%, are longer). The convolutional front end of Wav2Vec2-base~\cite{baevski2020wav2vec} (\texttt{facebook/wav2vec2-base}) produces one frame every 20\,ms, and a 12-layer transformer contextualises the $M$ frames into $\mathbf{h}_1,\dots,\mathbf{h}_M\in\R^{768}$. The utterance representation is their mean, $\mathbf{a}=\frac{1}{M}\sum_{m=1}^{M}\mathbf{h}_m$.
+
+Both encoders are frozen, and $\mathbf{t}$ and $\mathbf{a}$ are computed once for the whole corpus and cached. Training therefore needs no GPU, all models receive identical inputs, and any difference between models is attributable to the fusion network.
+
+\subsection{Projection and Training-Time Regularisation}
+Because the network is trained on fixed vectors, it can memorise them quickly. During training only, each input $\mathbf{u}\in\{\mathbf{t},\mathbf{a}\}$ is perturbed as
+\begin{equation}
+    \hat{\mathbf{u}}=\Drop_{0.25}(\mathbf{u}+\bm{\epsilon}),\qquad \bm{\epsilon}\sim\mathcal{N}(\mathbf{0},0.05^{2}\mathbf{I}).
+    \label{eq:noise}
+\end{equation}
+For the multimodal models we additionally apply modality dropout: with $u\sim\mathcal{U}(0,1)$ per sample, the text vector is set to zero if $u<0.15$ and the audio vector if $0.15\le u<0.30$, so that each branch must remain informative on its own. Each modality is then projected as
+\begin{equation}
+    \tproj=\GELU\big(\mathbf{W}_t\LN(\hat{\mathbf{t}})+\mathbf{b}_t\big),\qquad
+    \aproj=\GELU\big(\mathbf{W}_a\LN(\hat{\mathbf{a}})+\mathbf{b}_a\big),
+    \label{eq:proj}
+\end{equation}
+with $\mathbf{W}_t,\mathbf{W}_a\in\R^{768\times768}$, layer normalisation~\cite{ba2016layernorm} and the GELU activation~\cite{hendrycks2016gelu}.
+
+\subsection{Fusion Operators}
+All models share the classifier head $g(\mathbf{v})=\mathbf{W}_3\mathbf{r}_2+\mathbf{b}_3$ with $\mathbf{r}_k=\Drop_{0.5}(\GELU(\LN(\mathbf{W}_k\mathbf{r}_{k-1}+\mathbf{b}_k)))$, $\mathbf{r}_0=\mathbf{v}$, and layer sizes $d\to512\to128\to3$~\cite{srivastava2014dropout}. They differ only in the fusion operator $\Phi$ that produces the logits $\mathbf{z}$ (Fig.~\ref{fig:fusion}):
+\begin{align}
+    \text{Text only:}\quad & \mathbf{z}=g(\Drop(\tproj)), \qquad
+    \text{Audio only:}\quad \mathbf{z}=g(\Drop(\aproj)), \label{eq:uni}\\
+    \text{Concatenation:}\quad & \mathbf{z}=g\big(\Drop([\tproj;\aproj])\big), \label{eq:concat}\\
+    \text{Late fusion:}\quad & \mathbf{z}=\tfrac{1}{2}\big(g_t(\Drop(\tproj))+g_a(\Drop(\aproj))\big), \label{eq:late}
+\end{align}
+where $[\cdot;\cdot]$ denotes concatenation and $g_t,g_a$ are separate heads.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_fusion_operators.pdf}
+    \caption{Fusion operators. (a) Feature concatenation. (b) Late fusion averages the logits of two modality-specific heads. (c) Bi-directional cross-attention: each modality queries the other (coloured arrows carry keys and values), followed by residual connections, layer normalisation and a feed-forward network.}
+    \label{fig:fusion}
+\end{figure}
+
+\paragraph{Bi-directional cross-attention} Following the directional cross-modal attention of MulT~\cite{tsai2019mult}, the fifth model lets each modality attend to the other with multi-head attention~\cite{vaswani2017attention},
+\begin{equation}
+    \MHA(\mathbf{Q},\mathbf{K},\mathbf{V})=[\mathrm{head}_1;\dots;\mathrm{head}_H]\mathbf{W}^{O}+\mathbf{b}^{O},\quad
+    \mathrm{head}_h=\softmax\!\Big(\frac{\mathbf{Q}_h\mathbf{K}_h^{\top}}{\sqrt{d_k}}\Big)\mathbf{V}_h,
+    \label{eq:mha}
+\end{equation}
+where $\mathbf{Q}_h=\mathbf{Q}\mathbf{W}^{Q}_h+\mathbf{b}^{Q}_h$, and $\mathbf{K}_h$, $\mathbf{V}_h$ are defined analogously, with $H=8$ heads of size $d_k=96$. Treating $\tproj$ and $\aproj$ as sequences of length one, the text stream is
+\begin{equation}
+    \mathbf{h}_t'=\LN\big(\tproj+\Drop(\MHA(\tproj,\aproj,\aproj))\big),\qquad
+    \mathbf{h}_t=\LN\big(\mathbf{h}_t'+\FFN(\mathbf{h}_t')\big),
+    \label{eq:xattn}
+\end{equation}
+with a two-layer feed-forward network of inner width 1536; the audio stream $\mathbf{h}_a$ is symmetric with the roles of $\tproj$ and $\aproj$ exchanged, and $\mathbf{z}=g(\Drop([\mathbf{h}_t;\mathbf{h}_a]))$. The block adds 9.45\,M parameters, making the model 5.6 times larger than concatenation fusion (11.49\,M vs.\ 2.04\,M).
+
+\subsection{Cross-Attention on Pooled Vectors}
+\label{sec:theory}
+Cross-attention is designed to let each element of one sequence select relevant elements of the other. The following result shows that this selection disappears for single pooled vectors.
+
+\begin{proposition}[Single-token collapse]
+\label{prop:collapse}
+Let the query $\mathbf{q}\in\R^{1\times d}$ and the key/value $\mathbf{v}\in\R^{1\times d}$ be sequences of length one. Then, for any number of heads and any parameters,
+\begin{equation}
+    \MHA(\mathbf{q},\mathbf{v},\mathbf{v})=\mathbf{v}\mathbf{W}^{V}\mathbf{W}^{O}+\mathbf{b}^{V}\mathbf{W}^{O}+\mathbf{b}^{O},
+    \label{eq:collapse}
+\end{equation}
+with $\mathbf{W}^{V}=[\mathbf{W}^{V}_1,\dots,\mathbf{W}^{V}_H]$ and $\mathbf{b}^{V}=[\mathbf{b}^{V}_1,\dots,\mathbf{b}^{V}_H]$. The output does not depend on $\mathbf{q}$, $\mathbf{W}^{Q}$ or $\mathbf{W}^{K}$.
+\end{proposition}
+
+\begin{proof}
+For every head, $\mathbf{Q}_h\mathbf{K}_h^{\top}/\sqrt{d_k}$ is a single score $s_h\in\R$, and $\softmax(s_h)=e^{s_h}/e^{s_h}=1$. Hence $\mathrm{head}_h=\mathbf{V}_h=\mathbf{v}\mathbf{W}^{V}_h+\mathbf{b}^{V}_h$; concatenating the heads and applying the output projection of Eq.~(\ref{eq:mha}) gives Eq.~(\ref{eq:collapse}).
+\end{proof}
+
+\begin{corollary}
+\label{cor:affine}
+With pooled inputs, Eq.~(\ref{eq:xattn}) reduces to $\mathbf{h}_t=\Psi_t(\tproj+\aproj\mathbf{A}_t+\mathbf{c}_t)$ with $\mathbf{A}_t=\mathbf{W}^{V}\mathbf{W}^{O}$, a constant $\mathbf{c}_t$ and $\Psi_t$ collecting the layer normalisations and the residual feed-forward network. The argument is an affine function of $[\tproj;\aproj]$, so the cross-attention model is a structured feed-forward network on the concatenated vector, a family that already contains concatenation fusion. Moreover, since the derivative of a one-element softmax is zero, $\mathbf{W}^{Q}$ and $\mathbf{W}^{K}$ receive no gradient from the loss.
+\end{corollary}
+
+Selective attention therefore requires sequences of length greater than one, such as the $L$ token states of $\mathbf{H}$ and the $M$ frame states of the acoustic encoder. Section~\ref{sec:why} verifies the proposition on the trained model.
+
+\subsection{Training Objective}
+All models minimise the label-smoothed cross-entropy~\cite{szegedy2016rethinking}
+\begin{equation}
+    \mathcal{L}=-\frac{1}{|\mathcal{B}|}\sum_{i\in\mathcal{B}}\sum_{c=1}^{3}q_{ic}\log\softmax(\mathbf{z}_i)_c,\qquad q_{ic}=(1-\varepsilon)\,\mathbf{1}[c=y_i]+\varepsilon/3,
+    \label{eq:loss}
+\end{equation}
+with $\varepsilon=0.1$, optimised with AdamW~\cite{loshchilov2019adamw} (Table~\ref{tab:hyper}).

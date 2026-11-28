@@ -1,0 +1,54 @@
+% ============================== 3. Dataset ==============================
+\section{The \datasetname{} corpus}
+\label{sec:dataset}
+
+\subsection{Script design}
+The corpus is built around a fixed script of 2,100 Bangla sentences, 700 for each of the negative, neutral and positive classes. The sentences describe everyday situations such as family life, friendship, study, travel and social gatherings, and the polarity of each sentence is defined when it is written. [AUTHORS: describe how the sentences were written or collected, e.g.\ written by the team, adapted from literature, and how their polarity was checked.] Sentences contain 8.72 words on average (range 2--26) and use 6,107 distinct word forms. Thirty-nine sentences occur twice under different identifiers, which leaves 2,061 unique texts; we keep them as released and discuss their effect in \cref{sec:limitations}.
+
+\subsection{Recording}
+Twelve native Bangla speakers (seven male and five female) each recorded the complete script, one file per sentence. [AUTHORS: describe the speakers (age range, region/dialect), the recording devices and environment, and the instructions given, e.g.\ to read each sentence in a manner matching its sentiment.] The raw files differ in format, which indicates that different recording devices were used: 22,597 are sampled at 48\,kHz, 2,599 at 16\,kHz and 3 at 44.1\,kHz, and 18,400 are stereo and 6,799 mono. Many files carry an \texttt{.mp3} extension but contain AAC audio in an MP4 container; our pipeline decodes all formats with the same library and converts them to a common representation (\cref{sec:encoders}).
+
+\subsection{Curation}
+Each file name encodes its class and sentence number (e.g.\ \texttt{Pos\_si\_0007}), which links every recording to its script row and label without manual matching. A curation script walks each speaker's folders, resolves inconsistent folder names, matches files to sentences by serial number and verifies that every linked file exists. Exactly one recording is missing (speaker S02, neutral sentence 429), giving 25,199 utterances. Per-file duration, sampling rate and channel count were measured by fully decoding every file. Speaker S09 is withheld from the benchmark experiments [AUTHORS: state the reason], which leaves 23,099 utterances from 11 speakers (7 male, 4 female) for the experiments in this paper. Speaker names are replaced by anonymous identifiers S01--S12 throughout.
+
+\subsection{Labels}
+Each utterance inherits the sentiment label of the sentence it reproduces. The labels therefore describe the intended polarity of the text, which the speakers were expected to convey in their voice [AUTHORS: confirm the reading instruction]. This design gives perfectly balanced classes and unambiguous ground truth for the text, but it does not guarantee that every recording is perceived with the intended sentiment. [AUTHORS: if a listening test or inter-annotator agreement study is carried out, report it here.]
+
+\subsection{Statistics}
+\Cref{tab:corpus} summarises the corpus and \cref{tab:speakers} lists the speakers. \Cref{fig:dataset} shows recorded hours per speaker, the distribution of clip durations by class and the distribution of sentence lengths. Clip durations average $4.63\pm1.52$\,s (range 1.28--19.31\,s) and are similar across classes (negative $4.64\pm1.46$\,s, neutral $4.53\pm1.68$\,s, positive $4.72\pm1.40$\,s), so duration alone is a weak cue for sentiment. Speakers, in contrast, differ markedly in speaking rate: the mean clip duration ranges from 3.38\,s to 6.38\,s.
+
+\begin{table}[t]
+    \centering
+    \caption{Summary of the \datasetname{} corpus. The benchmark uses the 11 speakers that are not withheld.}
+    \label{tab:corpus}
+    \small
+    \begin{tabular}{lrr}
+        \toprule
+        Property & Full corpus & Benchmark subset \\
+        \midrule
+        Speakers (male / female) & 12 (7 / 5) & 11 (7 / 4) \\
+        Script sentences (per class) & 2,100 (700) & 2,100 (700) \\
+        Utterances & 25,199 & 23,099 \\
+        Negative / neutral / positive & 8,400 / 8,399 / 8,400 & 7,700 / 7,699 / 7,700 \\
+        Total duration & 32.42\,h & -- \\
+        Clip duration, mean $\pm$ sd (s) & $4.63\pm1.52$ & -- \\
+        Words per sentence, mean (range) & 8.72 (2--26) & 8.72 (2--26) \\
+        Vocabulary (distinct word forms) & 6,107 & 6,107 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[t]
+    \centering
+    \caption{Speakers of the corpus. $^{\dagger}$Withheld from the benchmark experiments.}
+    \label{tab:speakers}
+    \small
+    \input{tables/tab_speakers}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_dataset.pdf}
+    \caption{Corpus statistics. (a)~Recorded hours per speaker (hatched: withheld speaker). (b)~Clip duration by sentiment class; the three distributions overlap almost completely. (c)~Number of words per script sentence by class.}
+    \label{fig:dataset}
+\end{figure}

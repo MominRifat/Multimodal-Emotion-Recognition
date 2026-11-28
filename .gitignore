@@ -1,0 +1,19 @@
+# Python environment and caches (recreate with: pip install -r "Model train/requirements.txt")
+.venv/
+**/.venv/
+__pycache__/
+*.pyc
+
+# Pretrained backbones (recreate with: python "Model train/download_model.py")
+Model train/models/
+
+# Cached frozen features, >100 MB (recreated automatically by train.py)
+Model train/data/multimodal_features_cache.npz
+
+# Editor / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

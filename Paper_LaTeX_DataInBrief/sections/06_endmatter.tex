@@ -1,0 +1,29 @@
+%% ===================== Limitations and declarations =====================
+\section*{Limitations}
+\datasetname{} has several limitations. First, the recordings are read speech produced from a fixed script, so they do not cover spontaneous conversation or regional dialects. Second, the sentiment labels were assigned to the script sentences by design and were not verified by listeners; some recordings may therefore not convey their intended sentiment with equal clarity, as the per-speaker results indicate. Third, the recordings were made with different devices and differ in sampling rate and number of channels; users should resample them to a common format, as described in Section~\ref{sec:baseline}. Fourth, 39 sentences occur twice in the script under different identifiers, which should be considered when splitting by sentence.
+
+Finally, the baseline models used frozen, pooled representations and were each trained once per fold under the same budget of at most 35 epochs, and the evaluation separated sentences but not speakers. The results therefore do not establish generalisation to unseen voices. Future work should include listener-based label verification, speaker-independent evaluation and models that fine-tune the encoders or fuse token- and frame-level representations.
+
+\section*{Ethics Statement}
+[AUTHORS: state that all speakers participated voluntarily and gave informed consent for the recording of their voice and its public release for research, whether the protocol was reviewed by an institutional ethics committee, and that speaker names are replaced by the codes S01--S12 in the released files.] The recordings contain read sentences from a fixed script and no personal information about the speakers.
+
+\section*{CRediT Author Statement}
+\textbf{[Author Name 1]:} Conceptualization, Data curation, Investigation, Writing -- original draft.
+\textbf{[Author Name 2]:} Data curation, Investigation, Resources.
+\textbf{[Author Name 3]:} Software, Formal analysis, Visualization.
+\textbf{[Author Name 4]:} Data curation, Validation.
+\textbf{[Author Name 5]:} Validation, Writing -- review \& editing.
+\textbf{[Corresponding Author Name]:} Supervision, Methodology, Writing -- review \& editing.
+[AUTHORS: adjust the roles.]
+
+\section*{Data Availability}
+\datasettitle{} (Mendeley Data) [AUTHORS: add the Mendeley Data record to the reference list].
+
+\section*{Acknowledgments}
+The authors thank the speakers who recorded the dataset. [AUTHORS: add funding or institutional acknowledgments, e.g.\ for research facilities.]
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
+[AUTHORS: Elsevier requires this statement if AI tools were used. Template: ``During the preparation of this work the author(s) used [NAME TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the publication.'' Delete this section if no AI tool was used.]
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.

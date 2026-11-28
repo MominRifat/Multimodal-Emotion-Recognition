@@ -1,0 +1,96 @@
+%% =====================================================================
+%%  Main file. Compile with:  pdflatex main -> bibtex main -> pdflatex x2
+%%  (Overleaf: upload the whole folder, set main.tex as the main document)
+%%  Class: Elsevier elsarticle (Pattern Recognition / KBS / ESWA style)
+%% =====================================================================
+\documentclass[preprint,12pt]{elsarticle}
+%% For the review version with line numbers use:
+%% \documentclass[review,12pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\graphicspath{{figures/}}
+
+%% ---------- theorem environments ----------
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+%% ---------- placeholders: edit these once, they propagate everywhere ----------
+\newcommand{\datasetname}{[DATASET NAME]}
+\newcommand{\datasetlink}{[DATASET LINK / DOI]}
+\newcommand{\codelink}{[CODE REPOSITORY LINK]}
+
+%% ---------- notation ----------
+\newcommand{\tvec}{\mathbf{t}}
+\newcommand{\avec}{\mathbf{a}}
+\newcommand{\tproj}{\tilde{\mathbf{t}}}
+\newcommand{\aproj}{\tilde{\mathbf{a}}}
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\LN}{LN}
+\DeclareMathOperator{\GELU}{GELU}
+\DeclareMathOperator{\Drop}{Drop}
+\DeclareMathOperator{\MHA}{MHA}
+\DeclareMathOperator{\FFN}{FFN}
+\DeclareMathOperator{\softmax}{softmax}
+
+\journal{[TARGET JOURNAL]}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{When Simple Fusion Wins: Leakage-Free Multimodal Sentiment Analysis of Bangla Speech with Pre-trained Text and Audio Encoders}
+
+%% ---------- authors (fill in) ----------
+\author[aff1]{[Author Name 1]}
+\author[aff1]{[Author Name 2]}
+\author[aff1]{[Author Name 3]}
+\author[aff2]{[Author Name 4]}
+\author[aff1]{[Corresponding Author Name]\corref{cor1}}
+\cortext[cor1]{Corresponding author. E-mail: [email address]}
+
+\address[aff1]{[Department], [University], [City], [Country]}
+\address[aff2]{[Department], [University], [City], [Country]}
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\begin{keyword}
+Bangla \sep multimodal sentiment analysis \sep speech emotion \sep Wav2Vec2 \sep BERT \sep feature fusion \sep cross-attention \sep low-resource languages
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_dataset}
+\input{sections/04_methodology}
+\input{sections/05_experimental_setup}
+\input{sections/06_results}
+\input{sections/07_analysis}
+\input{sections/08_conclusion}
+\input{sections/09_declarations}
+
+\appendix
+\input{sections/10_appendix}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

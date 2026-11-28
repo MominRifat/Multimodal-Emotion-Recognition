@@ -1,0 +1,22 @@
+%% ============================== 1. Introduction ==============================
+\section{Introduction}
+\label{sec:intro}
+People rarely express an opinion through words alone. The same Bangla sentence can sound reassuring or bitter depending on pitch, tempo, loudness and voice quality, and listeners combine these cues with the meaning of the words almost effortlessly. Automatic sentiment analysis of Bangla, however, has concentrated on written text such as reviews, social-media posts and news comments~\cite{islam2023sentigold,bhattacharjee2022banglabert}, although most Bangla communication is spoken.
+
+Multimodal sentiment analysis models language together with acoustic and, in some settings, visual signals~\cite{poria2017review,baltrusaitis2019survey}. Benchmarks such as CMU-MOSI~\cite{zadeh2016mosi}, CMU-MOSEI~\cite{zadeh2018mosei} and IEMOCAP~\cite{busso2008iemocap} have driven a rich line of fusion architectures, from tensor fusion~\cite{zadeh2017tfn} to cross-modal transformers~\cite{tsai2019mult} and representation-learning models~\cite{hazarika2020misa,yu2021selfmm,han2021mmim}, and self-supervised encoders such as BERT~\cite{devlin2019bert} and wav2vec~2.0~\cite{baevski2020wav2vec} have greatly improved unimodal features. Nearly all of this work concerns English or Chinese. For Bangla, speech resources for affect are either audio-only emotion corpora with few sentences~\cite{sultana2021subesco} or a recent text--audio sentiment set of four speakers~\cite{nayeem2025banglamuse}.
+
+Three methodological issues motivate this work. First, when several speakers read the same script, a random split places recordings of the same sentence in both training and test data, so a text model can memorise sentences instead of learning sentiment~\cite{kapoor2023leakage}. Second, complex fusion modules are often reported without the simplest controls, plain concatenation and late fusion, trained under identical folds. Third, improvements are often reported as point estimates, whereas sentence-grouped data call for paired tests and grouped uncertainty estimates~\cite{dietterich1998}. We address these issues through four research questions:
+\begin{itemize}
+    \item[\textbf{RQ1}] Does combining speech with its transcript improve sentiment classification over either modality, when every test sentence is unseen?
+    \item[\textbf{RQ2}] Which fusion operator (concatenation, late fusion or bi-directional cross-attention) is most effective on pre-trained utterance embeddings?
+    \item[\textbf{RQ3}] Are the differences statistically reliable when recordings of the same sentence are correlated?
+    \item[\textbf{RQ4}] How do the models behave across classes and speakers, and at what computational cost?
+\end{itemize}
+
+Our contributions are as follows:
+\begin{enumerate}
+    \item We present \datasetname{}, a balanced Bangla speech--transcript sentiment corpus of 25,199 utterances from 12 speakers, and a sentence-disjoint evaluation protocol that prevents transcript leakage.
+    \item We benchmark two unimodal and three fusion models on frozen Bangla-BERT and Wav2Vec2 features under identical folds, with exact McNemar tests, Holm correction and sentence-clustered bootstrap intervals.
+    \item We prove that cross-attention over single pooled vectors collapses to a query-independent affine map (Proposition~\ref{prop:collapse}), verify it on the trained model, and show that it explains the advantage of concatenation.
+    \item We analyse modality complementarity, per-speaker robustness, representation geometry and computational cost, and derive practical guidance for Bangla spoken-sentiment systems.
+\end{enumerate}

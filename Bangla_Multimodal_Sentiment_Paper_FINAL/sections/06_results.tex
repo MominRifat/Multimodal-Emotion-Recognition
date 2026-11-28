@@ -1,0 +1,35 @@
+%% ============================== 6. Results ==============================
+\section{Results}
+\label{sec:results}
+
+\subsection{Main Comparison}
+Table~\ref{tab:main} reports the results. Concatenation fusion is the best model on every accuracy-based metric, with 79.61\,$\pm$\,2.32\% cross-validation accuracy and 77.77\% accuracy and 77.74\% macro-F1 on the held-out test set. Its test score is within one standard deviation of its cross-validation mean, so model selection did not over-fit the validation folds. The cross-attention model, although 5.6 times larger, reaches 76.00\%.
+
+\begin{table}[t]
+    \caption{Main results under the sentence-disjoint protocol. CV: mean $\pm$ sd over five folds. Test: selected model on 4,620 held-out utterances, with 95\% sentence-clustered bootstrap intervals. Params: trainable parameters. Best values in bold.}
+    \label{tab:main}
+    \resizebox{\textwidth}{!}{\input{tables/tab_main_results}}
+\end{table}
+
+\paragraph{Modality comparison (RQ1)} Speech alone outperforms text alone by 4.05 points on the test set (75.71\% vs.\ 71.67\%; Holm-adjusted $p=4.9\times10^{-5}$) and is the most stable model across folds (sd 0.76). This is notable because the labels are defined by the text: test sentences are new, a frozen pooled BERT vector is a limited representation of an unseen sentence, and the speakers voiced the intended sentiment, which Wav2Vec2 captures well. Every multimodal model surpasses the text-only model significantly ($p_{\mathrm{Holm}}\le1.6\times10^{-11}$), and concatenation adds 6.10 points over text and 2.06 points over speech.
+
+\paragraph{Fusion comparison (RQ2)} Concatenation is ahead of late fusion by 2.45 points and of cross-attention by 1.77 points. Late fusion and cross-attention are statistically indistinguishable ($p_{\mathrm{Holm}}=0.52$), and neither is significantly better than speech alone. Feature-level fusion is thus more effective than averaging two decisions, and the 9.45\,M additional parameters of the attention block bring no benefit.
+
+\subsection{Statistical Significance (RQ3)}
+Table~\ref{tab:sig} details the paired tests. Under McNemar's test with Holm correction, concatenation fusion is significantly better than all four other models. The sentence-clustered bootstrap is more cautious: the gains over text only (95\% CI of the accuracy difference $[3.5, 9.1]$) and over late fusion ($[0.5, 4.4]$) remain clearly positive, whereas those over speech only ($[-1.4, 5.4]$) and cross-attention ($[-0.5, 3.9]$) include zero. Concatenation is therefore the best evaluated operator, with strong evidence against text-only and late fusion and moderate evidence against speech-only and cross-attention fusion.
+
+\begin{table}[t]
+    \caption{Paired significance tests on the held-out test set. $n_{10}$ ($n_{01}$): items correct only for the reference (compared) model. $p$: exact McNemar test; $p_{\mathrm{Holm}}$: Holm-adjusted over ten pairs. $\Delta$Acc: reference minus compared model, with 95\% sentence-clustered bootstrap interval.}
+    \label{tab:sig}
+    \resizebox{\textwidth}{!}{\input{tables/tab_significance}}
+\end{table}
+
+\subsection{Per-Class Behaviour (RQ4)}
+Fig.~\ref{fig:cm} shows the confusion matrices. Neutral is the easiest class for every model that uses text (recall 78.6--83.0\%), whereas the speech model is strongest on positive utterances (recall 82.3\%). Concatenation combines these strengths and attains the most balanced recall (74.7--83.0\%). The main error of the multimodal models is positive speech classified as negative: 347 of 1,540 positive test utterances for cross-attention but 250 for concatenation, which raises positive recall from 66.0\% to 74.7\%.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_confusion.pdf}
+    \caption{Confusion matrices on the held-out test set (counts and row-normalised percentages).}
+    \label{fig:cm}
+\end{figure}

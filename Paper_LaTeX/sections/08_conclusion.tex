@@ -1,0 +1,31 @@
+%% ============================== 8. Conclusion ==============================
+\section{Conclusion}
+\label{sec:conclusion}
+We studied multimodal sentiment analysis of Bangla speech on \datasetname{}, a balanced corpus of 25,199 utterances from 12 speakers, under a sentence-disjoint protocol. The results answer the research questions as follows. \textbf{RQ1:} combining speech and text helps; the best model reaches 77.77\% accuracy and 77.74\% macro-F1 on unseen sentences, 6.10 points above text alone and 2.06 points above speech alone, and speech is the stronger single modality. \textbf{RQ2:} simple feature concatenation is the most effective operator; we proved and verified that cross-attention over pooled vectors collapses to a query-independent affine map, which explains why the larger model brings no gain. \textbf{RQ3:} the gains over text only and late fusion are robust under both McNemar's test and the sentence-clustered bootstrap, whereas the smaller gains over speech only and cross-attention are significant only under McNemar's test. \textbf{RQ4:} neutral is the easiest class, positive speech misread as negative is the main error, fusion raises the weakest speaker from 55.7\% to 70.5\%, and the best model needs only 0.67\,ms per cached utterance on a laptop CPU.
+
+\section*{Limitations and Future Work}
+The corpus contains read speech by eleven benchmark speakers, and each label reflects the intended polarity of its sentence rather than listener judgements. The protocol measures generalisation to unseen sentences; evaluation on unseen speakers is a natural next step. All models were trained under the same budget of at most 35 epochs with frozen, pooled encoders, which keeps the comparison controlled but leaves room for fine-tuning, multilingual speech encoders such as XLS-R~\cite{babu2022xlsr}, token- and frame-level fusion, and disagreement-aware fusion that closes the gap to the 92.5\% oracle.
+
+%% ============================== Declarations ==============================
+\section*{CRediT Authorship Contribution Statement}
+\textbf{[Author Name 1]:} Conceptualization, Data curation, Investigation, Writing -- original draft.
+\textbf{[Author Name 2]:} Data curation, Investigation.
+\textbf{[Author Name 3]:} Software, Formal analysis, Visualization.
+\textbf{[Author Name 4]:} Data curation, Validation.
+\textbf{[Author Name 5]:} Validation, Writing -- review \& editing.
+\textbf{[Corresponding Author Name]:} Supervision, Methodology, Writing -- review \& editing. [AUTHORS: adjust.]
+
+\section*{Data Availability}
+The \datasetname{} corpus is available at \datalink{}, and the code for training, evaluation and figure generation at \codelink{}.
+
+\section*{Ethics Statement}
+[AUTHORS: state that all speakers gave informed consent for recording and release, whether an ethics committee reviewed the study, and that speakers are anonymised as S01--S12.]
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies}
+[AUTHORS: required by Elsevier if AI tools were used: ``During the preparation of this work the author(s) used [TOOL] in order to [REASON]. After using this tool, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the publication.'' Delete if not applicable.]
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Acknowledgments}
+The authors thank the speakers who recorded the corpus. [AUTHORS: add funding or institutional support.]

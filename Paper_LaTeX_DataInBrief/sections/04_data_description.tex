@@ -1,0 +1,78 @@
+%% ===================== 3. Data Description =====================
+\section{Data Description}
+\datasetname{} comprises 25,199 Bangla speech recordings from 12 native speakers, each paired with its transcript and a negative, neutral or positive sentiment label. The dataset consists of audio files organised by speaker and class, a sentence script in XLSX format and two CSV files that record per-recording metadata and the link between text, audio and label.
+
+\subsection{Speakers and Class Distribution}
+The recordings were produced by twelve native Bangla speakers, seven male and five female, who are identified by anonymous codes S01--S12. Each speaker recorded all 2,100 sentences of the script, so every speaker contributes 2,100 recordings, except speaker S02, for whom one neutral sentence (number 429) is missing. As summarised in Table~\ref{tab:speakers}, the total duration per speaker ranges from 1.97 hours (S07) to 3.72 hours (S11), reflecting differences in speaking rate: the mean recording duration varies from 3.38\,s to 6.38\,s across speakers.
+
+The class distribution is balanced: the dataset contains 8,400 negative, 8,399 neutral and 8,400 positive recordings. Fig.~\ref{fig:stats}(a) shows the recorded hours per speaker, and Fig.~\ref{fig:stats}(b) the distribution of recording durations by class. The mean duration is similar across classes (negative $4.64\pm1.46$\,s, neutral $4.53\pm1.68$\,s, positive $4.72\pm1.40$\,s), so recording length is not a strong indicator of sentiment.
+
+\begin{table}[t]
+    \caption{Number of recordings, total duration and mean recording duration per speaker. $^{\dagger}$Speaker withheld from the baseline experiments (Section~\ref{sec:baseline}).}
+    \label{tab:speakers}
+    \centering
+    \small
+    \input{tables/tab_speakers}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_dataset.pdf}
+    \caption{Dataset statistics. (a) Recorded hours per speaker (hatched: speaker withheld from the baseline experiments). (b) Distribution of recording durations per sentiment class, clipped at 12\,s for display. (c) Number of words per sentence in the script.}
+    \label{fig:stats}
+\end{figure}
+
+\subsection{Audio Characteristics and Text}
+The recordings were made with different devices and are provided in their original format. Of the 25,199 files, 22,597 are sampled at 48\,kHz, 2,599 at 16\,kHz and 3 at 44.1\,kHz; 18,400 are stereo and 6,799 mono. Most files (21,999) have the extension \texttt{.mp3}; 3,192 files from two speakers are \texttt{.m4a} and 8 are \texttt{.mp4}. Many \texttt{.mp3} files contain AAC audio in an MP4 container, which is read correctly by FFmpeg-based libraries such as PyAV. Recording durations range from 1.28\,s to 19.31\,s, with a mean of $4.63\pm1.52$\,s.
+
+The script sentences contain 8.72 words on average (range 2--26) and 6,107 distinct word forms (Fig.~\ref{fig:stats}(c)). They describe everyday situations such as family life, friendship, study, travel and social gatherings. Thirty-nine sentences occur twice in the script under different identifiers, so the 2,100 sentence identifiers correspond to 2,061 unique texts; no duplicated text appears under two different labels.
+
+\subsection{Metadata Files}
+The sentence script lists every sentence in three sheets (negative, neutral and positive), each with the columns \texttt{Sentence\_id}, \texttt{Text} and \texttt{Sentiment}. The metadata file contains one record per recording, and the multimodal index links each transcript to its audio file (Table~\ref{tab:meta}). The \texttt{filename} field of the metadata file and the \texttt{sentence\_id} field of the index both follow the naming convention described below, so every recording can be matched to its script row without manual alignment.
+
+\begin{table}[t]
+    \caption{Columns of the metadata files.}
+    \label{tab:meta}
+    \small
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}X@{}}
+        \toprule
+        Column & Content \\
+        \midrule
+        \multicolumn{2}{@{}l}{\textit{audio\_metadata.csv} (one row per recording, 25,199 rows)} \\
+        \texttt{speaker}, \texttt{gender} & Speaker code and gender (Male/Female) \\
+        \texttt{category} & Sentiment class: Negative, Neutral or Positive \\
+        \texttt{filename}, \texttt{filepath} & File name (e.g.\ \texttt{Neg\_si\_0001.mp3}) and relative path \\
+        \texttt{size\_bytes} & File size in bytes \\
+        \texttt{duration} & Duration in seconds, measured by decoding the whole file \\
+        \texttt{sample\_rate}, \texttt{channels} & Sampling rate (Hz) and number of channels \\
+        \midrule
+        \multicolumn{2}{@{}l}{\textit{multimodal\_index.csv} (one row per transcript--audio pair used in the baselines)} \\
+        \texttt{text} & Bangla transcript of the recording \\
+        \texttt{audio\_path} & Relative path of the audio file \\
+        \texttt{sentiment}, \texttt{speaker} & Sentiment label and speaker code \\
+        \texttt{sentence\_id} & Script identifier, e.g.\ \texttt{Pos\_si\_0007} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Dataset Organization}
+The dataset is distributed as two archives (Fig.~\ref{fig:dirs}). The audio archive contains one directory per speaker, each with three class subdirectories (\texttt{Negative}, \texttt{Neutral} and \texttt{Positive}). Each recording follows the naming convention \texttt{<Class>\_si\_<NNNN>}, where \texttt{<Class>} is \texttt{Neg}, \texttt{Neu} or \texttt{Pos} and \texttt{<NNNN>} is the four-digit row number of the sentence in the corresponding sheet of the script. The metadata archive contains the sentence script and the two CSV files of Table~\ref{tab:meta}. [AUTHORS: confirm the archive and folder names used in the repository.]
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_directory.pdf}
+    \caption{Directory structure of the \datasetname{} archives. (a) The audio archive contains one folder per speaker with three class folders of 700 recordings each. (b) The metadata archive contains the sentence script and the metadata and index files.}
+    \label{fig:dirs}
+\end{figure}
+
+\subsection{Script Design, Recording and Labelling}
+The script was designed first: 2,100 sentences were written to express a negative, neutral or positive attitude, 700 per class, and the label of each sentence was fixed at this stage. [AUTHORS: describe how the sentences were written or collected and how their polarity was checked.] Each speaker then read every sentence and saved it as a separate file named after its class and row number. [AUTHORS: describe the speakers (age range, region), the recording devices and environment, and the reading instruction.] Labels were therefore assigned by design rather than by manual annotation: every recording inherits the label of the sentence it reproduces.
+
+After collection, a curation script walked through each speaker's folders, resolved inconsistent folder names, matched every file to its script row through the serial number and verified that every linked file exists. Every file was then decoded in full to measure its duration, sampling rate and number of channels, which also confirmed that all files are readable. No recording was duplicated or synthetically generated. Fig.~\ref{fig:workflow} summarises the complete workflow, including the technical validation described in Section~\ref{sec:methods}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_workflow.pdf}
+    \caption{Overall workflow of data collection, curation (steps 1--4) and technical validation (steps 5--8).}
+    \label{fig:workflow}
+\end{figure}

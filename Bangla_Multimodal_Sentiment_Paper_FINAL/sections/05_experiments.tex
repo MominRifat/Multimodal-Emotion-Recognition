@@ -1,0 +1,48 @@
+%% ============================== 5. Experimental setup ==============================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Leakage-Free Protocol}
+All recordings of a sentence are kept on the same side of every split, using the class and sentence identifier as group key and stratified group $k$-fold partitioning (Algorithm~\ref{alg:protocol}). A five-way stratified group partition (seed 42) reserves 20\% of the data as the held-out test set: 4,620 utterances of 420 sentences, 1,540 per class. The remaining 18,479 utterances are split into five grouped folds (14,783 training and about 3,696 validation utterances each). A model is trained from scratch in every fold, and the fold with the highest validation accuracy provides the model that is evaluated once on the test set. The code asserts Eq.~(\ref{eq:disjoint}) for every split, and all five models share the same folds, test set and cached features, so their test predictions are paired.
+
+\begin{algorithm}[t]
+\caption{Training and evaluation protocol, applied identically to every model.}
+\label{alg:protocol}
+\small
+\begin{algorithmic}[1]
+\Require cached $(\mathbf{t}_i,\mathbf{a}_i)$, labels $y_i$, sentence groups $g_i$, fusion operator $\Phi$
+\State $(\mathcal{P},\mathcal{T})\gets$ \textsc{StratifiedGroupSplit}$(y,g,20\%,\text{seed }42)$ \Comment{$\mathcal{T}$: held-out test}
+\State $\{(\mathcal{P}^{\mathrm{tr}}_k,\mathcal{P}^{\mathrm{va}}_k)\}_{k=1}^{5}\gets$ \textsc{StratifiedGroupKFold}$(\mathcal{P},5)$
+\For{$k=1$ \textbf{to} $5$}
+    \State assert $g(\mathcal{P}^{\mathrm{tr}}_k)\cap g(\mathcal{P}^{\mathrm{va}}_k)=\varnothing$; initialise $f_k$ with seed $42+k$
+    \For{epoch $=1$ \textbf{to} 35}
+        \State train $f_k$ on $\mathcal{P}^{\mathrm{tr}}_k$ with Eqs.~(\ref{eq:noise}) and (\ref{eq:loss}); evaluate accuracy on $\mathcal{P}^{\mathrm{va}}_k$
+        \State halve the learning rate after 3, stop after 7 epochs without improvement; keep the best epoch
+    \EndFor
+\EndFor
+\State \Return CV mean $\pm$ sd; predictions of $f_{k^\star}$ on $\mathcal{T}$, with $k^\star=\arg\max_k\mathrm{acc}_k$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Metrics and Statistical Analysis}
+We report accuracy and macro-averaged precision, recall and F1, with macro-F1 as the primary metric. For two models on the same test items, let $n_{10}$ count items that only the first model classifies correctly and $n_{01}$ the reverse; under equal accuracy $n_{10}\sim\mathrm{Bin}(n_{10}+n_{01},\tfrac12)$, which gives the exact McNemar test~\cite{mcnemar1947,dietterich1998}. Holm's procedure~\cite{holm1979} controls the familywise error over all ten model pairs. Because the eleven recordings of a sentence are correlated, we additionally resample the 420 test sentences with replacement ($B=1{,}000$) and report 95\% percentile intervals~\cite{efron1994bootstrap}.
+
+\subsection{Implementation Details}
+Features were extracted with PyTorch~\cite{paszke2019pytorch} and HuggingFace Transformers~\cite{wolf2020transformers}; splits and metrics use scikit-learn~\cite{pedregosa2011sklearn}. All experiments ran on a laptop CPU (Intel Core i5-1135G7, 8\,GB RAM). With cached features, five folds plus testing took 6.4\,min (text only) to about 55\,min (cross-attention). Table~\ref{tab:hyper} lists the hyperparameters, fixed in advance and identical for all models.
+
+\begin{table}[t]
+    \caption{Hyperparameters shared by all models.}
+    \label{tab:hyper}
+    \small
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}X@{}}
+        \toprule
+        Component & Setting \\
+        \midrule
+        Encoders & Bangla-BERT (frozen, $L=128$, pooled 768-d); Wav2Vec2-base (frozen, 16\,kHz mono, $\le$15\,s, mean-pooled 768-d) \\
+        Fusion network & Projections LN--Linear(768,768)--GELU; cross-attention 8 heads, $d_k=96$, FFN 1536; head $d\to512\to128\to3$ \\
+        Regularisation & Input noise $\sigma=0.05$, input dropout 0.25, modality dropout 15\% + 15\%, dropout 0.5 \\
+        Optimisation & AdamW, learning rate $10^{-4}$, weight decay $10^{-3}$, batch 64, label smoothing 0.1, gradient clipping 1.0 \\
+        Schedule and stopping & ReduceLROnPlateau on validation accuracy (factor 0.5, patience 3); early stopping (patience 7); at most 35 epochs \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

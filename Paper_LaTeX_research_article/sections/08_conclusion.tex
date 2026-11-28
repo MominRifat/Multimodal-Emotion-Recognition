@@ -1,0 +1,15 @@
+% ============================== 8. Conclusion ==============================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \datasetname{}, a Bangla speech--text sentiment corpus of 25,199 utterances from 12 speakers, and a leakage-free benchmark that keeps every test sentence unseen during training. On frozen Bangla-BERT and Wav2Vec2 features, the results answer the four research questions as follows.
+
+\textbf{RQ1.} Combining speech and text helps. The best multimodal model reaches 77.77\% accuracy and 77.74\% macro-F1 on unseen sentences, 6.10 points above text alone and 2.06 points above speech alone. Speech alone is the stronger single modality (75.71\% vs.\ 71.67\%), and the two modalities are complementary: only 7.5\% of test utterances are missed by both.
+
+\textbf{RQ2.} Simple feature concatenation is the most effective operator. It outperforms late fusion by 2.45 points and cross-attention by 1.77 points. We proved, and verified numerically, that cross-attention over pooled utterance vectors collapses to a query-independent affine map, which explains why the larger model brings no gain.
+
+\textbf{RQ3.} The advantage of concatenation over text alone and over late fusion is robust under both McNemar's test with Holm correction and the sentence-clustered bootstrap. Its smaller advantages over speech alone and over cross-attention are significant under McNemar's test but not under the more conservative bootstrap, which shows that grouped data call for grouped uncertainty estimates.
+
+\textbf{RQ4.} Neutral is the easiest class and positive speech misread as negative is the main error. Fusion narrows the large variation between speakers seen with speech alone (raising the weakest speaker from 55.7\% to 70.5\%), keeps the gender gap at 1.5 points, and costs 0.67\,ms per utterance on a laptop CPU.
+
+Beyond these answers, the results point to several directions. Cross-modal attention should be applied to token- and frame-level sequences, where it can align words with the stretches of speech that express them. Multilingual or Bangla-adapted speech encoders such as XLS-R~\cite{babu2022xlsr}, as well as fine-tuning both encoders, are likely to strengthen both branches. The large gap between the best model and the oracle combination of the two unimodal models (77.8\% vs.\ 92.5\%) motivates confidence- or disagreement-aware fusion. Finally, speaker-disjoint evaluation, a perceptual validation of the labels and the extension to spontaneous and dialectal speech will make the benchmark more representative of real Bangla communication.

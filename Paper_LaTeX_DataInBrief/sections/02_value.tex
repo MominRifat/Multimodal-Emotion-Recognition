@@ -1,0 +1,10 @@
+%% ===================== 1. Value of the Data =====================
+\section{Value of the Data}
+\begin{itemize}
+    \item \datasetname{} addresses the scarcity of Bangla speech resources for sentiment analysis. With 25,199 recordings (32.42 hours) from 12 native speakers, each paired with its transcript and a negative, neutral or positive label, it is considerably larger and more speaker-diverse than existing Bangla speech corpora for affect recognition (Table~\ref{tab:compare}).
+    \item The dataset supports systematic benchmarking of text-only, speech-only and multimodal methods. Because the same sentence is available as text and as speech from twelve voices, researchers can measure how much sentiment information each modality carries and compare fusion strategies under a common evaluation framework.
+    \item The balanced design, in which all speakers read the same 2,100 sentences, makes it possible to construct sentence-disjoint and speaker-disjoint evaluation splits. Sentence-disjoint splits prevent transcript memorisation, and speaker-disjoint splits test generalisation to unseen voices.
+    \item Speaker identifiers, gender, duration, sampling rate and channel information are provided for every recording. These metadata allow researchers to study speaker variability, gender-disaggregated performance and the effect of recording conditions.
+    \item The file-naming scheme and the curation scripts document how every recording is linked to its sentence and label, so the dataset can be audited, extended with new speakers or sentences, and reused for related tasks such as Bangla speech recognition, prosody analysis and speaker recognition.
+    \item The reported baseline results, obtained with openly available pre-trained encoders on a laptop CPU, provide a reproducible reference for future comparisons.
+\end{itemize}

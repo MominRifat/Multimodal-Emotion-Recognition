@@ -1,0 +1,38 @@
+%% ============================== 7. Discussion ==============================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why Simple Concatenation Wins}
+\label{sec:why}
+We verified Proposition~\ref{prop:collapse} on the trained cross-attention model. For 512 test utterances, every attention weight equals exactly 1.0, the block output matches the closed form of Eq.~(\ref{eq:collapse}) to within $1.2\times10^{-7}$, and randomly permuting the queries changes the output by exactly zero. The block thus acts as the affine cross-modal injection of Corollary~\ref{cor:affine}, adding 9.45\,M parameters but no selective interaction. The training curves agree: in the same fold, training accuracy reaches 89.2\% by epoch 11 for cross-attention but 82.5\% for concatenation, and the best validation epochs are 4--14 for cross-attention and 8--23 for concatenation. With about 15k training utterances and fixed inputs, the larger model over-fits sooner. Cross-modal attention should therefore operate on token- and frame-level sequences, and pooled cross-attention should not be presented as a fusion mechanism without a concatenation control.
+
+\subsection{Complementarity and Speaker Robustness}
+On the test set, both unimodal models are correct for 54.8\% of the utterances and both are wrong for only 7.5\%; text alone is right for 16.8\% and speech alone for 20.9\%. An oracle choosing the correct modality would reach 92.5\%, far above any model. Concatenation recovers 90.6\% of the utterances that only the text model gets right but only 42.7\% of those that only the speech model gets right, so it leans towards the text when the modalities disagree, which motivates disagreement-aware fusion.
+
+Because every test sentence is spoken by all eleven speakers, per-speaker accuracy can be compared directly (Fig.~\ref{fig:spk}). The text-only model gives the same prediction for a sentence regardless of the speaker (71.7\% for all). The speech-only model ranges from 55.7\% (S01) to 96.7\% (S10), reflecting very different degrees of expressiveness. Concatenation narrows this range to 70.5--90.7\% and lifts the least expressive speaker by 14.8 points. Its accuracy is 77.21\% for male and 78.75\% for female speakers, a gap of 1.54 points compared with 2.90 for the speech model.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_speakers.pdf}
+    \caption{Held-out test accuracy per speaker (M/F: male/female), sorted by concatenation fusion; the dashed line is its overall accuracy. The text-only model is speaker-independent by construction.}
+    \label{fig:spk}
+\end{figure}
+
+\subsection{Representation Geometry}
+Fig.~\ref{fig:tsne} projects 1,500 test utterances with t-SNE~\cite{vandermaaten2008tsne} and reports cosine silhouette scores~\cite{rousseeuw1987silhouette} with respect to sentiment. The frozen embeddings show no sentiment structure (silhouette $-0.010$ for text and $-0.035$ for speech), and the speech embeddings form about eleven speaker islands, so speaker identity dominates the pre-trained acoustic space. After training, both fused representations separate the classes; the cross-attention representation is more compact (0.209 vs.\ 0.023) yet generalises worse, so compact clusters alone do not imply better held-out accuracy.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_tsne.pdf}
+    \caption{t-SNE of 1,500 held-out utterances coloured by sentiment, with cosine silhouette scores: frozen text and speech embeddings (note the speaker islands), and the fused representations of the cross-attention and concatenation models.}
+    \label{fig:tsne}
+\end{figure}
+
+\subsection{Computational Cost and Practical Implications}
+Table~\ref{tab:cost} compares the fusion networks. Concatenation has 2.04\,M parameters and classifies a cached utterance in 0.67\,ms, 6.6 times faster than cross-attention, while being more accurate. In practice, the acoustic channel should be treated as a primary signal rather than an add-on; a light concatenation network on frozen encoders is a strong default for institutions without GPUs; corpora in which several speakers read one script must be split by sentence; and systems should be validated on the voices they will serve, since acoustic performance varies strongly across speakers.
+
+\begin{table}[t]
+    \caption{Size and CPU inference cost of the fusion networks (Intel Core i5-1135G7; latency at batch size 1, throughput at batch size 256).}
+    \label{tab:cost}
+    \resizebox{\textwidth}{!}{\input{tables/tab_complexity}}
+\end{table}

@@ -1,0 +1,34 @@
+% ============================== 2. Related work ==============================
+\section{Related work}
+\label{sec:related}
+
+\subsection{Sentiment analysis of Bangla}
+Bangla sentiment analysis has progressed from lexicon and classical machine-learning methods to pre-trained transformers. Monolingual encoders such as Bangla-BERT~\cite{sarker2020banglabert} and BanglaBERT~\cite{bhattacharjee2022banglabert} substantially improved text classification in Bangla, and large curated resources such as SentiGOLD~\cite{islam2023sentigold} now support multi-domain evaluation. These resources are purely textual. They cannot capture how a sentence is spoken, so cues carried by prosody and voice quality are lost. Our work keeps the strong text encoder of this line of research and asks how much the acoustic channel adds to it.
+
+\subsection{Speech resources for affect in Bangla}
+SUBESCO~\cite{sultana2021subesco} is an audio-only emotional speech corpus in which 20 professional actors produce 10 sentences in seven emotions (7,000 utterances, about 7.7\,h), validated through a perception test. It targets categorical emotion rather than sentiment and offers limited lexical variety. Closest to our work, BanglaMUSE~\cite{nayeem2025banglamuse} pairs sentiment-labelled Bangla text with recordings from four speakers (4,000 recordings). \datasetname{} extends this direction to 12 speakers, 2,100 distinct sentences and 25,199 utterances, which makes speaker variability a measurable factor and supports grouped evaluation at scale. \Cref{tab:resources} compares the three resources.
+
+\begin{table}[t]
+    \centering
+    \caption{Bangla speech resources for affect recognition. ``--'': not stated in the published description.}
+    \label{tab:resources}
+    \small
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccccccc}
+        \toprule
+        Resource & Modalities & Task & Classes & Speakers (M/F) & Sentences & Utterances & Hours \\
+        \midrule
+        SUBESCO~\cite{sultana2021subesco} & audio & emotion & 7 & 20 (10/10) & 10 & 7,000 & 7.7 \\
+        BanglaMUSE~\cite{nayeem2025banglamuse} & text + audio & sentiment & -- & 4 (2/2) & -- & 4,000 & -- \\
+        \datasetname{} (ours) & text + audio & sentiment & 3 & 12 (7/5) & 2,100 & 25,199 & 32.4 \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\subsection{Multimodal sentiment analysis and fusion}
+Fusion strategies are commonly grouped into early (feature-level), late (decision-level) and model-level fusion~\cite{baltrusaitis2019survey}. Tensor Fusion Networks~\cite{zadeh2017tfn} model unimodal, bimodal and trimodal interactions through an outer product. The Multimodal Transformer (MulT)~\cite{tsai2019mult} introduced directional cross-modal attention between unaligned sequences, an idea that underlies many later designs. MISA~\cite{hazarika2020misa} separates modality-invariant from modality-specific subspaces, Self-MM~\cite{yu2021selfmm} adds self-supervised unimodal labels, and MMIM~\cite{han2021mmim} maximises mutual information across modality pairs. Text--audio models such as CM-BERT~\cite{yang2020cmbert} inject acoustic information into BERT through masked multimodal attention, while UniMSE~\cite{hu2022unimse} unifies sentiment and emotion recognition. Recent work has revisited simpler designs: MMML~\cite{wu2024mmml} fine-tunes strong pre-trained text and audio encoders with multiple losses, and StyleBERT~\cite{lin2023stylebert} enhances text with speaking-style cues.
+
+Self-supervised speech encoders have become the default acoustic front end. Wav2vec~2.0~\cite{baevski2020wav2vec} learns contextual representations directly from waveforms, its embeddings transfer well to speech emotion recognition~\cite{pepino2021wav2vec}, and joint fine-tuning of BERT-like speech and text models improves multimodal emotion recognition~\cite{siriwardhana2020jointly}. Cross-lingual variants such as XLS-R~\cite{babu2022xlsr} extend this capability to many languages. Most of these systems apply cross-modal attention to \emph{sequences} of token and frame features. When utterance-level vectors are fused instead, as is common under tight compute budgets, the behaviour of attention changes fundamentally; \cref{sec:theory} makes this precise.
+
+\subsection{Evaluation practice}
+Data leakage is a well-documented source of inflated results in applied machine learning~\cite{kapoor2023leakage}. In multi-speaker corpora, leakage occurs through shared speakers or, as in read-speech corpora, through shared sentences. For comparing classifiers on the same test items, McNemar's test~\cite{mcnemar1947} is recommended over resampled $t$-tests~\cite{dietterich1998}. Multiple comparisons call for familywise control such as Holm's procedure~\cite{holm1979}, and bootstrap intervals~\cite{efron1994bootstrap} quantify uncertainty without distributional assumptions. We adopt all three and resample at the sentence level to respect the correlation between recordings of the same sentence.

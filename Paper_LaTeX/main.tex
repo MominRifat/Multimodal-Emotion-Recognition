@@ -1,0 +1,179 @@
+%% =====================================================================
+%%  Research Article (model paper)
+%%  Compile on Overleaf: pdfLaTeX (BibTeX runs automatically).
+%%  Layout follows the Elsevier journal style of the reference paper:
+%%  A4, Charter 10/12 pt, 2.1 cm side margins, ARTICLE INFO / ABSTRACT.
+%% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{XCharter}                  % Charter body text; math stays Computer Modern
+\usepackage[a4paper,left=2.1cm,right=2.1cm,top=2.5cm,bottom=2.4cm,
+            headheight=12pt,headsep=0.75cm,footskip=1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{flafter}                    % floats never appear before the text that defines them
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=jteal]{hyperref}
+\usepackage{microtype}
+
+%% ---------- colours of the journal header ----------
+\definecolor{pubcolor}{HTML}{EB6E1F}
+\definecolor{jgrey}{HTML}{EBEBEB}
+\definecolor{jred}{HTML}{E8414B}
+\definecolor{jteal}{HTML}{1F8BBF}
+
+%% ---------- body: 10 pt on 12 pt, no indent ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\renewcommand{\arraystretch}{1.12}
+\graphicspath{{figures/}}
+\setlist[itemize]{leftmargin=15.5pt,labelsep=5pt,itemsep=1pt,topsep=2pt,parsep=0pt,label=\textbullet}
+\setlist[enumerate]{leftmargin=17pt,itemsep=1pt,topsep=2pt,parsep=0pt}
+
+%% ---------- headings ----------
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.65em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.65em}{}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\itshape}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{4pt}{0.5em}
+
+%% ---------- captions ----------
+\captionsetup[figure]{name=Fig.,labelsep=period,justification=justified,singlelinecheck=true,skip=5pt}
+\captionsetup[table]{labelsep=newline,justification=raggedright,singlelinecheck=false,skip=3pt}
+
+%% ---------- page number top right ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+
+\setlength{\bibsep}{1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+
+%% ---------- theorem environments ----------
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+%% ---------- notation ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tproj}{\tilde{\mathbf{t}}}
+\newcommand{\aproj}{\tilde{\mathbf{a}}}
+\DeclareMathOperator{\LN}{LN}
+\DeclareMathOperator{\GELU}{GELU}
+\DeclareMathOperator{\Drop}{Drop}
+\DeclareMathOperator{\MHA}{MHA}
+\DeclareMathOperator{\FFN}{FFN}
+\DeclareMathOperator{\softmax}{softmax}
+
+%% ---------- edit once, used everywhere ----------
+\newcommand{\datasetname}{BanglaVoiceSent}
+\newcommand{\journalname}{[Journal Name]}
+\newcommand{\journalshort}{[Journal]}
+\newcommand{\journalurl}{[journal homepage URL]}
+\newcommand{\publisher}{ELSEVIER}
+\newcommand{\datalink}{[DATASET LINK / DOI]}
+\newcommand{\codelink}{[CODE REPOSITORY LINK]}
+
+%% ---------- journal header block ----------
+\newcommand{\journalheader}{%
+  \noindent\rule{0.88\textwidth}{0.4pt}\par\vspace{4pt}%
+  \noindent
+  \begin{minipage}[c][60pt][c]{80pt}
+    {\Large\bfseries\color{pubcolor}\publisher}
+  \end{minipage}%
+  \hspace{2pt}%
+  \colorbox{jgrey}{%
+    \begin{minipage}[c][54pt][c]{278pt}
+      \centering
+      {\small Contents lists available at {\color{jteal}ScienceDirect}}\\[3pt]
+      {\Large \journalname}\\[4pt]
+      {\small journal homepage: {\color{jteal}\journalurl}}
+    \end{minipage}}%
+  \hfill
+  \colorbox{jred}{%
+    \begin{minipage}[c][54pt][c]{58pt}
+      \centering\color{white}\small\bfseries \journalshort
+    \end{minipage}}%
+  \par\vspace{3pt}%
+  \noindent\rule{\textwidth}{2.2pt}\par}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+\journalheader
+
+\vspace{12pt}
+\noindent{\large Research Article}
+
+\vspace{16pt}
+\noindent{\LARGE Multimodal Sentiment Analysis of Bangla Speech: A Leakage-Free Comparison of Text--Speech Fusion Strategies Using Bangla-BERT and Wav2Vec2\par}
+
+\vspace{12pt}
+\noindent{\large [Author Name 1]\textsuperscript{a}, [Author Name 2]\textsuperscript{a}, [Author Name 3]\textsuperscript{a}, [Author Name 4]\textsuperscript{a}, [Author Name 5]\textsuperscript{b}, [Corresponding Author Name]\textsuperscript{a,$\ast$}\par}
+
+\vspace{9pt}
+{\footnotesize\itshape
+\noindent\textsuperscript{\upshape a}\,[Department of Computer Science and Engineering], [University], [City], [Country]\par
+\vspace{2pt}
+\noindent\textsuperscript{\upshape b}\,[Department], [University], [City], [Country]\par}
+
+\vspace{16pt}
+\noindent\rule{\textwidth}{0.4pt}
+
+\vspace{22pt}
+\noindent
+\begin{minipage}[t]{0.345\textwidth}
+  {\footnotesize\bfseries A\,R\,T\,I\,C\,L\,E\quad I\,N\,F\,O}\par\vspace{-2pt}
+  \rule{\linewidth}{0.4pt}\par\vspace{5pt}
+  {\small\itshape Article history:\par}
+  {\small Received [date]\\Received in revised form [date]\\Accepted [date]\par}
+  \vspace{4pt}\rule{\linewidth}{0.4pt}\par\vspace{5pt}
+  {\small\itshape Keywords:\par}
+  {\small Multimodal sentiment analysis\\
+  Bangla speech\\
+  Feature fusion\\
+  Cross-attention\\
+  Bangla-BERT\\
+  Wav2Vec2\\
+  Low-resource languages\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.617\textwidth}
+  {\footnotesize\bfseries A\,B\,S\,T\,R\,A\,C\,T}\par\vspace{-2pt}
+  \rule{\linewidth}{0.4pt}\par\vspace{5pt}
+  {\small\input{sections/00_abstract}\par}
+\end{minipage}
+
+{\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
+\footnotetext[1]{Corresponding author.\\E-mail address: [email address] ([Corresponding Author Name]).}}
+
+\vspace{10pt}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_dataset}
+\input{sections/04_methodology}
+\input{sections/05_experiments}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+
+\footnotesize
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

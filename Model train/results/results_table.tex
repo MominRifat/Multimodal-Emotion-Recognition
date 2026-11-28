@@ -1,0 +1,11 @@
+\begin{tabular}{lrcccc}
+\toprule
+Model & Trainable params (M) & CV Accuracy (\%) & CV Macro-F1 (\%) & Test Accuracy (\%) & Test Macro-F1 (\%) \\
+\midrule
+Text only (Bangla-BERT) & 1.65 & 72.80 $\pm$ 2.14 & 72.76 $\pm$ 2.18 & 71.67 & 71.68 \\
+Audio only (Wav2Vec2) & 1.65 & 75.99 $\pm$ 0.76 & 75.96 $\pm$ 0.73 & 75.71 & 75.66 \\
+Concatenation fusion & 2.04 & 79.61 $\pm$ 2.32 & 79.61 $\pm$ 2.33 & 77.77 & 77.74 \\
+Late fusion & 2.11 & 77.27 $\pm$ 2.00 & 77.26 $\pm$ 1.97 & 75.32 & 75.25 \\
+Cross-attention fusion (proposed) & 11.49 & 77.61 $\pm$ 1.78 & 77.59 $\pm$ 1.74 & 76.00 & 75.91 \\
+\bottomrule
+\end{tabular}

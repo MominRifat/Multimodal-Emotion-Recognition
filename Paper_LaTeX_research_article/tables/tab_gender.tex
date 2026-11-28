@@ -1,0 +1,13 @@
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{Male ($7$ spk., $n=2{,}940$)} & \multicolumn{2}{c}{Female ($4$ spk., $n=1{,}680$)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & Acc. & Macro-F1 & Acc. & Macro-F1 & $|\Delta$Acc$|$ \\
+\midrule
+Text only & 71.67 & 71.68 & 71.67 & 71.68 & 0.00 \\
+Audio only & 74.66 & 74.65 & 77.56 & 77.30 & 2.90 \\
+Late fusion & 74.97 & 74.87 & 75.95 & 75.90 & 0.99 \\
+Cross-attention fusion & 75.92 & 75.77 & 76.13 & 76.15 & 0.21 \\
+Concatenation fusion & 77.21 & 77.17 & 78.75 & 78.74 & 1.54 \\
+\bottomrule
+\end{tabular}

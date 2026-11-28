@@ -1,0 +1,13 @@
+%% ============================== 3. Dataset ==============================
+\section{The \datasetname{} Corpus}
+\label{sec:dataset}
+\datasetname{} is built around a script of 2,100 Bangla sentences, 700 per sentiment class, describing everyday situations such as family life, friendship, study and travel. [AUTHORS: describe how the sentences were written and their polarity checked.] Twelve native speakers (seven male, five female; anonymised as S01--S12) each recorded the complete script, one file per sentence, giving 25,199 utterances (one recording is missing) with a total duration of 32.42\,h. Each file name encodes its class and sentence number (e.g.\ \texttt{Pos\_si\_0007}), which links every recording to its transcript and label. The label of an utterance is the intended polarity of its sentence.
+
+The recordings vary in format [AUTHORS: name the recording devices]: 22,597 are sampled at 48\,kHz, 2,599 at 16\,kHz and 3 at 44.1\,kHz, and 18,400 are stereo. Durations average $4.63\pm1.52$\,s (range 1.28--19.31\,s) and are similar across classes (negative $4.64$\,s, neutral $4.53$\,s, positive $4.72$\,s), whereas the mean duration per speaker ranges from 3.38\,s to 6.38\,s (Fig.~\ref{fig:dataset}). Sentences contain 8.72 words on average (range 2--26). Speaker S09 is withheld from the experiments [AUTHORS: reason], which leaves 23,099 utterances from 11 speakers (7 male, 4 female; 7,700/7,699/7,700 per class) for the benchmark.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_dataset.pdf}
+    \caption{Corpus statistics. (a) Recorded hours per speaker (hatched: withheld speaker). (b) Utterance duration per class (clipped at 12\,s). (c) Words per script sentence.}
+    \label{fig:dataset}
+\end{figure}

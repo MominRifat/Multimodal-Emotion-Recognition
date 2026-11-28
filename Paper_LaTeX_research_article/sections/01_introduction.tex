@@ -1,0 +1,39 @@
+% ============================== 1. Introduction ==============================
+\section{Introduction}
+\label{sec:intro}
+
+People rarely express an opinion through words alone. The same Bangla sentence can sound reassuring or bitter depending on pitch, tempo, loudness and voice quality, and listeners combine these cues with lexical meaning almost effortlessly. Automatic sentiment analysis, however, has developed largely along a single channel. For Bangla, one of the most widely spoken languages in the world, sentiment research has concentrated on written text such as product reviews, social-media posts and news comments~\cite{islam2023sentigold,bhattacharjee2022banglabert}. Spoken Bangla, which is how most of its speakers communicate in daily life, in call centres and increasingly through voice assistants, remains comparatively unexplored.
+
+Multimodal sentiment analysis (MSA) addresses this gap by modelling language together with acoustic and, in some settings, visual signals~\cite{poria2017review,baltrusaitis2019survey}. Benchmarks such as CMU-MOSI~\cite{zadeh2016mosi}, CMU-MOSEI~\cite{zadeh2018mosei} and IEMOCAP~\cite{busso2008iemocap} have driven a rich line of fusion architectures, from tensor fusion~\cite{zadeh2017tfn} to cross-modal transformers~\cite{tsai2019mult} and representation-disentangling models~\cite{hazarika2020misa,yu2021selfmm,han2021mmim}. Self-supervised encoders such as BERT~\cite{devlin2019bert} and wav2vec~2.0~\cite{baevski2020wav2vec} have further raised the quality of unimodal features. Nearly all of this progress, however, concerns English or Chinese. For Bangla, the available speech resources are either audio-only emotion corpora recorded by a small number of actors~\cite{sultana2021subesco} or a recent text--audio sentiment set of four speakers and 4,000 recordings~\cite{nayeem2025banglamuse}. A larger and more speaker-diverse benchmark is needed before conclusions about Bangla multimodal sentiment can be drawn with confidence.
+
+Three methodological issues motivate this work.
+\emph{First}, when several speakers read the same scripted sentences, a random clip-level split places recordings of the same sentence in both the training and the test set. A text model can then memorise sentences rather than learn sentiment, and the reported accuracy no longer measures generalisation~\cite{kapoor2023leakage}.
+\emph{Second}, increasingly complex fusion modules are often reported without the simplest controls. Unless a cross-attention model is compared with plain concatenation and late fusion under identical folds, its added complexity cannot be justified.
+\emph{Third}, improvements are frequently reported as point estimates. On correlated, sentence-grouped data, a fair comparison requires paired significance tests and confidence intervals that respect the grouping~\cite{dietterich1998}.
+
+This paper addresses these issues with a corpus, a protocol and a controlled benchmark, guided by four research questions:
+\begin{itemize}
+    \item[\textbf{RQ1}] Does combining speech with its transcript improve Bangla sentiment classification over either modality alone, when every test sentence is unseen?
+    \item[\textbf{RQ2}] Which fusion operator, among feature concatenation, late fusion and bi-directional cross-attention, is most effective on pre-trained utterance embeddings?
+    \item[\textbf{RQ3}] Are the observed differences statistically reliable when the correlation between recordings of the same sentence is taken into account?
+    \item[\textbf{RQ4}] How do the models behave across classes, speakers, genders and input lengths, and at what computational cost?
+\end{itemize}
+Our contributions are:
+\begin{enumerate}
+    \item \textbf{A speaker-rich Bangla speech--text sentiment corpus.} \datasetname{} contains 25,199 utterances (32.4\,h) from 12 native speakers (7 male, 5 female), each reading the same 2,100 sentences balanced across negative, neutral and positive sentiment (\cref{sec:dataset}).
+    \item \textbf{A leakage-free evaluation protocol.} All recordings of a sentence are kept on the same side of every split, through an 80/20 sentence-grouped hold-out and grouped five-fold cross-validation, so that every test sentence is unseen during training (\cref{sec:setup}).
+    \item \textbf{A controlled benchmark of five models with statistical testing.} On frozen Bangla-BERT and Wav2Vec2 features we compare text-only, speech-only, concatenation, late and bi-directional cross-attention fusion under identical folds, with exact McNemar tests, Holm correction and sentence-clustered bootstrap intervals (\cref{sec:results}).
+    \item \textbf{A theoretical account of pooled cross-attention.} We prove that cross-attention over single pooled vectors collapses to a query-independent affine map (Proposition~\ref{prop:collapse}), verify it numerically, and show that this explains the empirical advantage of concatenation (\cref{sec:theory,sec:why}).
+    \item \textbf{Analyses that guide future systems.} We quantify modality complementarity, per-speaker and gender robustness, the effect of clip duration and sentence length, representation geometry and computational cost (\cref{sec:analysis}).
+\end{enumerate}
+
+The results are clear-cut. Speech carries more sentiment information than text in this corpus (75.71\% vs.\ 71.67\% test accuracy), the two modalities are complementary (only 7.5\% of test utterances are misclassified by both unimodal models), and simple concatenation achieves the best held-out performance (77.77\% accuracy, 77.74\% macro-F1). \Cref{fig:framework} summarises the framework.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_framework.pdf}
+    \caption{Overview of the framework. Stage~1 extracts utterance-level embeddings once with frozen pre-trained encoders and caches them. Stage~2 trains a light fusion network: modality-specific projections, a fusion operator $\Phi$ (concatenation, late fusion, bi-directional cross-attention, or a single modality for the unimodal baselines) and a three-way MLP classifier. Noise and modality dropout are applied only during training.}
+    \label{fig:framework}
+\end{figure}
+
+The rest of the paper is organised as follows. \Cref{sec:related} reviews related work. \Cref{sec:dataset} describes the corpus, and \cref{sec:method} formalises the models and analyses pooled cross-attention. \Cref{sec:setup} details the protocol, \cref{sec:results} reports the benchmark, and \cref{sec:analysis} analyses what the models learn. \Cref{sec:conclusion} concludes.

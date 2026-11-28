@@ -1,0 +1,15 @@
+\begin{tabular}{llrrccc}
+\toprule
+Reference & Compared with & $n_{10}$ & $n_{01}$ & $p$ & $p_{\mathrm{Holm}}$ & $\Delta$Acc (\%) [95\% CI] \\
+\midrule
+Concatenation fusion & Text only & 462 & 180 & $1.7\times10^{-29}$ & $1.7\times10^{-28}$ & +6.10 [3.5, 9.1] \\
+ & Audio only & 754 & 659 & 0.012 & 0.049 & +2.06 [$-$1.4, 5.4] \\
+ & Late fusion & 269 & 156 & $4.7\times10^{-8}$ & $3.3\times10^{-7}$ & +2.45 [0.5, 4.4] \\
+ & Cross-attention fusion & 341 & 259 & 0.001 & 0.005 & +1.77 [$-$0.5, 3.9] \\
+\midrule
+Cross-attention fusion & Text only & 443 & 243 & $2.0\times10^{-14}$ & $1.8\times10^{-13}$ & +4.33 \\
+ & Audio only & 745 & 732 & 0.755 & 1.000 & +0.28 \\
+ & Late fusion & 260 & 229 & 0.175 & 0.524 & +0.67 \\
+ & Concatenation fusion & 259 & 341 & 0.001 & 0.005 & $-$1.77 \\
+\bottomrule
+\end{tabular}

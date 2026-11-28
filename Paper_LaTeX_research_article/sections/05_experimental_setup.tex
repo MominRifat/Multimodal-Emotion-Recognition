@@ -1,0 +1,86 @@
+% ============================== 5. Experimental setup ==============================
+\section{Experimental setup}
+\label{sec:setup}
+
+\subsection{Leakage-free evaluation protocol}
+\label{sec:protocol}
+Every sentence in the corpus is spoken by all speakers, so a random split would place eleven recordings of the same sentence on both sides and let a text model recognise sentences instead of judging sentiment. We prevent this by grouping all recordings of a sentence. The group key is the class together with the sentence identifier, and all splits are produced with stratified group $k$-fold partitioning, which keeps groups intact while approximately preserving class proportions.
+
+\paragraph{Held-out test set}
+A five-way stratified group partition with a fixed seed (42) reserves one part, 20\% of the data, as the test set: 4,620 utterances from 420 sentences, 1,540 per class. These recordings are never used for training, model selection or early stopping.
+
+\paragraph{Cross-validation}
+The remaining 18,479 utterances are split into five stratified group folds (14,783 for training and about 3,696 for validation in each fold). A model is trained from scratch in every fold, with seed $42+k$ for fold $k$. Before training, the code asserts that no sentence group occurs in both the training and the validation part of any fold, nor in both the development pool and the test set, which enforces \cref{eq:disjoint}. Cross-validation scores are reported as mean $\pm$ standard deviation over the five folds.
+
+\paragraph{Model selection}
+For each model, the fold with the highest validation accuracy (ties broken by validation loss) provides the final weights, which are evaluated once on the held-out test set. All five models use the same folds, the same test set and the same cached features, so their test predictions are paired item by item.
+
+\paragraph{Why sentence-disjoint}
+The protocol measures generalisation to new sentences spoken by known speakers. It is the stricter choice for the text modality, which would otherwise be trivially solvable by memorisation. A speaker-disjoint protocol, which tests generalisation to new voices, is complementary and is left to future work (\cref{sec:limitations}).
+
+\begin{algorithm}[t]
+\caption{Training and evaluation protocol (applied identically to every model)}
+\label{alg:protocol}
+\begin{algorithmic}[1]
+\Require cached features $\{(\tvec_i,\avec_i)\}$, labels $y_i$, sentence groups $g_i$, fusion operator $\Phi$
+\State $(\mathcal{P},\mathcal{T})\gets$ \textsc{StratifiedGroupSplit}$(y,g,\text{test}=20\%,\text{seed}=42)$ \Comment{$\mathcal{T}$: held-out test}
+\State $\{(\mathcal{P}^{\text{tr}}_k,\mathcal{P}^{\text{va}}_k)\}_{k=1}^{5}\gets$ \textsc{StratifiedGroupKFold}$(\mathcal{P},k=5,\text{seed}=42)$
+\For{$k=1$ \textbf{to} $5$}
+    \State assert $g(\mathcal{P}^{\text{tr}}_k)\cap g(\mathcal{P}^{\text{va}}_k)=\varnothing$; initialise model $f_k$ with seed $42+k$
+    \For{epoch $=1$ \textbf{to} $35$}
+        \State train $f_k$ on $\mathcal{P}^{\text{tr}}_k$ with \cref{eq:noise,eq:moddrop,eq:loss}, AdamW, clip $\|\nabla\|\le1$
+        \State $\text{acc}\gets$ accuracy of $f_k$ on $\mathcal{P}^{\text{va}}_k$; update ReduceLROnPlateau$(\text{acc})$
+        \If{acc improved} save $f_k$ \EndIf
+        \If{no improvement for 7 epochs} \textbf{break} \EndIf
+    \EndFor
+    \State restore best $f_k$; record validation accuracy, macro-P/R/F1
+\EndFor
+\State $f^\star\gets f_{k^\star}$ with $k^\star=\arg\max_k \text{acc}_k$
+\State \Return CV mean $\pm$ sd; predictions and probabilities of $f^\star$ on $\mathcal{T}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Compared models}
+The five models of \cref{sec:fusion} form a two-level comparison. The modality comparison (text only, audio only, multimodal) asks whether combining text and speech helps. The fusion comparison (concatenation, late fusion, cross-attention) asks how they should be combined. All models share the encoders, projections, classification head, regularisation, optimiser and stopping rule, and differ only in $\Phi$. Their sizes are listed in \cref{tab:main}.
+
+\subsection{Metrics and statistical analysis}
+\label{sec:metrics}
+The classes are balanced, so we report accuracy together with macro-averaged precision, recall and F1, where macro-F1 is the primary metric. For ranking quality we report one-vs-rest macro AUC-ROC and macro average precision (AP) computed from the softmax probabilities.
+
+\paragraph{Paired significance}
+For two models evaluated on the same test items, let $n_{10}$ be the number of items that the first model classifies correctly and the second incorrectly, and $n_{01}$ the reverse. Under the null hypothesis of equal accuracy, $n_{10}\sim\mathrm{Binomial}(n_{10}+n_{01},\tfrac12)$. We use the exact two-sided McNemar test~\cite{mcnemar1947,dietterich1998},
+\begin{equation}
+    p=\min\Big(1,\;2\sum_{j=0}^{\min(n_{10},n_{01})}\binom{n_{10}+n_{01}}{j}2^{-(n_{10}+n_{01})}\Big),
+    \label{eq:mcnemar}
+\end{equation}
+and control the familywise error over all ten model pairs with Holm's step-down procedure~\cite{holm1979}.
+
+\paragraph{Sentence-clustered bootstrap}
+McNemar's test treats test items as independent, whereas the eleven recordings of a sentence share their transcript and are correlated. As a more conservative check, we resample the 420 test sentences with replacement ($B=1{,}000$ replicates), carrying all recordings of each sampled sentence, and report 95\% percentile intervals~\cite{efron1994bootstrap} for accuracy, macro-F1 and paired accuracy differences.
+
+\subsection{Implementation details}
+Feature extraction uses PyTorch~\cite{paszke2019pytorch} with the HuggingFace Transformers library~\cite{wolf2020transformers}, PyAV for audio decoding and librosa as a fallback. Splits and metrics use scikit-learn~\cite{pedregosa2011sklearn}. All experiments run on a laptop CPU (Intel Core i5-1135G7, 8\,GB RAM) without a GPU. With cached features, a complete run of five folds plus the test evaluation takes 6.4\,min for the text-only model, 12.0\,min for late fusion, 13.6\,min for concatenation, 13.7\,min for the audio-only model and about 55\,min for cross-attention fusion. \Cref{tab:hyper} lists the hyperparameters, which were fixed in advance and identical for all models. Code is available at \codelink{}.
+
+\begin{table}[t]
+    \centering
+    \caption{Hyperparameters, shared by all five models.}
+    \label{tab:hyper}
+    \small
+    \begin{tabular}{l>{\raggedright\arraybackslash}p{0.68\textwidth}}
+        \toprule
+        Component & Setting \\
+        \midrule
+        Text encoder & \texttt{sagorsarker/bangla-bert-base}, frozen, $L=128$, pooled output (768) \\
+        Acoustic encoder & \texttt{facebook/wav2vec2-base}, frozen, 16\,kHz mono, $\le$15\,s, mean pooling (768) \\
+        Projections & LN $\to$ Linear(768, 768) $\to$ GELU, one per modality \\
+        Cross-attention & 8 heads, $d_k=96$, FFN width 1536, dropout 0.5 \\
+        Classifier head & $d\to512\to128\to3$, LN + GELU, dropout 0.5 \\
+        Input regularisation & Gaussian noise $\sigma=0.05$, dropout 0.25, modality dropout 15\% + 15\% \\
+        Loss & cross-entropy, label smoothing $\varepsilon=0.1$ \\
+        Optimiser & AdamW, lr $10^{-4}$, weight decay $10^{-3}$, batch 64, grad-norm clip 1.0 \\
+        Schedule & ReduceLROnPlateau on val.\ accuracy (factor 0.5, patience 3) \\
+        Stopping & early stopping on val.\ accuracy (patience 7, $\Delta_{\min}=10^{-4}$), max 35 epochs \\
+        Protocol & sentence-grouped 80/20 hold-out + 5-fold StratifiedGroupKFold, seed 42 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

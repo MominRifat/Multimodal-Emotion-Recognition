@@ -1,0 +1,15 @@
+\begin{tabular}{lccccccc}
+\toprule
+& & \multicolumn{2}{c}{5-fold CV (mean $\pm$ sd)} & \multicolumn{4}{c}{Held-out test ($n=4{,}620$)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+Model & Params (M) & Acc. (\%) & Macro-F1 (\%) & Acc. (\%) & 95\% CI & Macro-F1 (\%) & 95\% CI \\
+\midrule
+\multicolumn{8}{l}{\textit{Unimodal}} \\
+Text only & 1.65 & 72.80 $\pm$ 2.14 & 72.76 $\pm$ 2.18 & 71.67 & [67.1, 76.0] & 71.68 & [67.1, 75.8] \\
+Audio only & 1.65 & 75.99 $\pm$ 0.76 & 75.96 $\pm$ 0.73 & 75.71 & [74.2, 77.3] & 75.66 & [74.2, 77.1] \\
+\multicolumn{8}{l}{\textit{Multimodal}} \\
+Late fusion & 2.11 & 77.27 $\pm$ 2.00 & 77.26 $\pm$ 1.97 & 75.32 & [71.8, 78.7] & 75.25 & [71.7, 78.5] \\
+Cross-attention fusion & 11.49 & 77.61 $\pm$ 1.78 & 77.59 $\pm$ 1.74 & 76.00 & [72.6, 79.3] & 75.91 & [72.5, 79.1] \\
+\textbf{Concatenation fusion} & 2.04 & \textbf{79.61 $\pm$ 2.32} & \textbf{79.61 $\pm$ 2.33} & \textbf{77.77} & [74.4, 80.7] & \textbf{77.74} & [74.4, 80.6] \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,96 @@
+%% ===================== 4. Experimental Design, Materials and Methods =====================
+\section{Experimental Design, Materials and Methods}
+\label{sec:methods}
+
+\subsection{Baseline Experiments}
+\label{sec:baseline}
+Baseline experiments were conducted to establish reference performance for three-class sentiment classification on \datasetname{} and to validate that both the transcripts and the recordings carry sentiment information. The experiments used the 23,099 recordings of eleven speakers (seven male and four female); speaker S09 was withheld [AUTHORS: state the reason].
+
+Fig.~\ref{fig:arch} shows the baseline framework. Each transcript was encoded with the pre-trained Bangla-BERT model~\cite{sarker2020banglabert,devlin2019bert} (\texttt{sagorsarker/bangla-bert-base}, maximum length 128 tokens), and its pooled sentence vector $\mathbf{t}\in\mathbb{R}^{768}$ was used. Each recording was decoded with PyAV, converted to mono, resampled to 16\,kHz and limited to 15\,s (six recordings were longer), and encoded with Wav2Vec2-base~\cite{baevski2020wav2vec} (\texttt{facebook/wav2vec2-base}); the hidden states of the last layer were averaged over time to give $\mathbf{a}\in\mathbb{R}^{768}$. Both encoders were kept frozen, and their outputs were computed once and cached, so that all classifiers received identical inputs.
+
+Each vector was mapped by a projection layer (layer normalisation, a linear layer and a GELU activation) to $\tilde{\mathbf{t}}$ and $\tilde{\mathbf{a}}$. Five classifiers were compared, all ending in the same multilayer perceptron head $g$ with layer sizes $d\rightarrow512\rightarrow128\rightarrow3$:
+\begin{equation}
+\begin{aligned}
+&\text{Text only: } \mathbf{z}=g(\tilde{\mathbf{t}}), \qquad
+\text{Speech only: } \mathbf{z}=g(\tilde{\mathbf{a}}), \qquad
+\text{Concatenation: } \mathbf{z}=g([\tilde{\mathbf{t}};\tilde{\mathbf{a}}]),\\
+&\text{Late fusion: } \mathbf{z}=\tfrac{1}{2}\big(g_t(\tilde{\mathbf{t}})+g_a(\tilde{\mathbf{a}})\big), \qquad
+\text{Cross-attention: } \mathbf{z}=g([\mathbf{h}_t;\mathbf{h}_a]),
+\end{aligned}
+\label{eq:models}
+\end{equation}
+where $[\cdot;\cdot]$ denotes concatenation and $\mathbf{z}$ the class logits. In the cross-attention model, $\mathbf{h}_t$ is obtained by letting $\tilde{\mathbf{t}}$ attend to $\tilde{\mathbf{a}}$ with eight-head attention~\cite{vaswani2017attention,tsai2019mult}, followed by a residual connection, layer normalisation and a feed-forward layer, and $\mathbf{h}_a$ is obtained symmetrically. During training, Gaussian noise ($\sigma=0.05$) and dropout (0.25) were applied to the input vectors, and for the multimodal models the text or the speech vector of a sample was set to zero with a probability of 15\% each (modality dropout).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_architecture.pdf}
+    \caption{Baseline framework. Transcripts and recordings are encoded once with frozen pre-trained models (Bangla-BERT and Wav2Vec2). A trainable network projects both vectors, combines them with a fusion operator $\Phi$ and classifies the result into three sentiment classes. Concatenation fusion gave the best results.}
+    \label{fig:arch}
+\end{figure}
+
+All models were implemented in PyTorch~\cite{paszke2019pytorch} with HuggingFace Transformers~\cite{wolf2020transformers} and scikit-learn~\cite{pedregosa2011sklearn}, and trained on a laptop CPU (Intel Core i5-1135G7, 8\,GB RAM) without a GPU. The training settings shared by all models are summarised in Table~\ref{tab:train}. A complete run of five folds took between 6.4 minutes (text only) and about 55 minutes (cross-attention).
+
+\begin{table}[t]
+    \caption{Training settings shared by the five baseline models.}
+    \label{tab:train}
+    \small
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+        \toprule
+        Setting & Value \\
+        \midrule
+        Data split & Sentence-grouped 80/20 hold-out (18,479 / 4,620 recordings) and grouped 5-fold cross-validation on the 80\% part, seed 42 \\
+        Input features & Frozen Bangla-BERT pooled vector and frozen Wav2Vec2-base mean-pooled vector (768 each), cached \\
+        Regularisation & Gaussian input noise $\sigma=0.05$, input dropout 0.25, modality dropout 15\% + 15\%, dropout 0.5 in the head \\
+        Optimisation & AdamW~\cite{loshchilov2019adamw}, learning rate $10^{-4}$, weight decay $10^{-3}$, batch size 64, cross-entropy with label smoothing 0.1~\cite{szegedy2016rethinking}, gradient clipping at 1.0 \\
+        Stopping & At most 35 epochs; learning rate halved after 3 and training stopped after 7 epochs without higher validation accuracy; best checkpoint kept \\
+        Environment & PyTorch, Transformers, scikit-learn; Intel Core i5-1135G7 CPU, 8\,GB RAM \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Evaluation Protocol}
+Because every sentence was recorded by all speakers, a random split would place recordings of the same sentence in both the training and the test set, and a text model could recognise sentences instead of judging their sentiment~\cite{kapoor2023leakage}. All splits were therefore made at the sentence level. A stratified group split reserved 20\% of the sentences as the test set (4,620 recordings of 420 sentences, 1,540 per class), which was used only once for the final evaluation. The remaining 18,479 recordings were divided into five stratified group folds; in each fold a model was trained from scratch, and the fold with the highest validation accuracy provided the model evaluated on the test set. All five classifiers used the same folds and test set.
+
+Performance was assessed with accuracy and macro-averaged precision, recall and F1-score. Paired differences between models on the test set were tested with the exact McNemar test~\cite{mcnemar1947} with Holm correction~\cite{holm1979} over all ten model pairs. Because recordings of the same sentence are correlated, 95\% confidence intervals were also computed with a sentence-level bootstrap (1,000 resamples of the 420 test sentences)~\cite{efron1994bootstrap}.
+
+\subsection{Baseline Results and Technical Validation}
+The results are presented in Table~\ref{tab:results}. Concatenation fusion achieved the highest cross-validation accuracy (79.61\%), test accuracy (77.77\%), macro-averaged precision (77.75\%), macro-averaged recall (77.77\%) and macro F1-score (77.74\%). The speech-only model reached a test accuracy of 75.71\% and the text-only model 71.67\%. Every model performed far above the chance level of 33.3\%, which confirms that both the transcripts and the recordings carry sentiment information.
+
+\begin{table}[t]
+    \caption{Results of the baseline models. Cross-validation (CV) accuracy is the mean $\pm$ standard deviation over five folds; test results are on 4,620 held-out recordings of unseen sentences. Params: trainable parameters. The best value in each column is shown in bold.}
+    \label{tab:results}
+    \small
+    \begin{tabularx}{\textwidth}{@{}X r c c c c c@{}}
+        \toprule
+        Model & Params (M) & CV acc. (\%) & Test acc. (\%) & Macro P (\%) & Macro R (\%) & Macro F1 (\%) \\
+        \midrule
+        Text only (Bangla-BERT) & 1.65 & $72.80\pm2.14$ & 71.67 & 71.70 & 71.67 & 71.68 \\
+        Speech only (Wav2Vec2) & 1.65 & $75.99\pm0.76$ & 75.71 & 75.79 & 75.71 & 75.66 \\
+        Late fusion & 2.11 & $77.27\pm2.00$ & 75.32 & 75.73 & 75.32 & 75.25 \\
+        Cross-attention fusion & 11.49 & $77.61\pm1.78$ & 76.00 & 76.74 & 76.00 & 75.91 \\
+        Concatenation fusion & 2.04 & $\mathbf{79.61\pm2.32}$ & \textbf{77.77} & \textbf{77.75} & \textbf{77.77} & \textbf{77.74} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The speech-only model outperformed the text-only model by 4.05 percentage points (McNemar, Holm-adjusted $p<0.001$), although the labels were defined by the text; the speakers conveyed the intended sentiment through their voice, and the acoustic representation captured these cues. The two modalities were complementary: on the test set, only 7.5\% of the recordings were misclassified by both unimodal models, whereas 16.8\% were classified correctly only from the text and 20.9\% only from the speech. Accordingly, concatenation fusion improved on the text-only model by 6.10 points and on the speech-only model by 2.06 points. Its advantage over the text-only model and over late fusion was significant under both the McNemar test ($p_{\text{Holm}}<0.001$) and the sentence-level bootstrap (95\% intervals of the accuracy difference $[3.5, 9.1]$ and $[0.5, 4.4]$ points). Its advantages over the speech-only model and over cross-attention fusion were significant under the McNemar test ($p_{\text{Holm}}=0.049$ and $0.005$) but not under the more conservative bootstrap, whose intervals include zero.
+
+The cross-attention model, although 5.6 times larger, did not outperform concatenation. Because each modality is represented by a single pooled vector, every attention weight equals one, and the attention output reduces to a fixed linear transformation of the other modality; this was confirmed numerically on the trained model, where all attention weights were exactly 1.0. The additional parameters therefore do not add selective cross-modal interaction, and attention-based fusion is better applied to token- and frame-level sequences in future work.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_confusion.pdf}
+    \caption{Row-normalised confusion matrices on the test set (4,620 recordings). Each cell gives the number of recordings and the percentage of the true class.}
+    \label{fig:cm}
+\end{figure}
+
+Fig.~\ref{fig:cm} shows the confusion matrices. Neutral was recognised most reliably by the models that use text (recall 78.6--83.0\%), whereas the speech-only model was strongest on positive recordings (recall 82.3\%). The most frequent error of the multimodal models was positive speech predicted as negative: 347 of the 1,540 positive test recordings for cross-attention fusion and 250 for concatenation fusion.
+
+Fig.~\ref{fig:spk} reports the test accuracy per speaker. The text-only model gives the same prediction for a sentence regardless of the speaker, so its accuracy is identical for all speakers (71.7\%). The accuracy of the speech-only model varied from 55.7\% (S01) to 96.7\% (S10), showing that the speakers expressed sentiment with different intensity. Concatenation fusion reduced this variation and raised the accuracy for the least expressive speaker from 55.7\% to 70.5\%. Its accuracy was 77.21\% for male and 78.75\% for female speakers. Each model was trained once per fold with a fixed seed, and the differences between the fusion models are small; the results should therefore be regarded as baseline measurements for future comparisons.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_speakers.pdf}
+    \caption{Test accuracy per speaker (M: male, F: female), sorted by the accuracy of concatenation fusion; the dashed line marks its overall test accuracy.}
+    \label{fig:spk}
+\end{figure}
